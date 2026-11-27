@@ -10,7 +10,8 @@
 
 - 資源整合性の是正（KI-072〜076）: 完了（2026-11-27）。KI-073〜076 は解消、KI-072 は同時操作の残存だけを残す → [Resource_Consistency_Plan_2026-11-27.md](Resource_Consistency_Plan_2026-11-27.md)
 - AR の消費の改修（[Combat_Flow](../01_Wiki/Game_Rules/Combat_Flow.md)「AR の消費（2026-11-27）」）: 完了（本体 `0e08ed6`・`ae0a207`・隔離実機で確認済み）
-- 用途・技能とキャラクターシート「能力」「戦闘」タブの改修: 問題点の洗い出し済み（[Character_Sheet_Tabs_Review_2026-11-27.md](Character_Sheet_Tabs_Review_2026-11-27.md)）。用途設定の導出・上書き方針は [Usage_System](../01_Wiki/Game_Mechanics/Usage_System.md) 冒頭。**論点（コンボアイテムを作るか・用途の技能／アウトフィット依存の解き方）を議論中・設計前**
+- キャラクターシートのタブ再編（戦闘タブ廃止・能力→技能）: 完了（2026-11-28・本体 `9cd98e0`・隔離実機で確認済み）→ [Character_Sheet_Tabs_Review_2026-11-27.md](Character_Sheet_Tabs_Review_2026-11-27.md) の G
+- 用途・技能の改修: 次はアクター内用途（親＝アクター・組み合わせを持つ）の設計。用途設定の導出・上書き方針は [Usage_System](../01_Wiki/Game_Mechanics/Usage_System.md) 冒頭。**設計前**
 
 ## 次に控える作業
 
