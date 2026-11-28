@@ -192,6 +192,7 @@ G の「独立した批評を通した作り直し」で採用した CS・AR（�
 - 見出しの帯（アクターシートの `.tnx-section-title` / `.tnx-section-header`）、タブ（アクターシートの `.sheet-tabs`）、ボタンの仲間（神業 `.miracle-use-button`・技能名 `.skill-label-shape`・タイミング `.combat-timing-chip`）、表の外枠と見出し行。技能のレベルは「LV」と数字に分けた（`tab-abilities.hbs`）。
 - 技能名の文字を縮める処理（`tnx-character-sheet-base.mjs` の `_applyTextSqueezing`）: 親が実際に斜め（transform あり）のときだけ逆の傾きを掛ける。斜めの札をやめたため。
 - 新しい色の変数 `--tnx2-text-bright`（最も強い数字・見出しの帯の文字）。
+- 追補（ユーザー指摘「編集モード時、ヘッダーが長すぎてbodyエリアが短すぎます」）: 編集モードのキャラクター名とハンドルの入力を左右に並べ、能力値の編集欄は名前と「能力値 / 制御値」を同じ行、成長・修正は項目名を入力の左にした。920px でヘッダー 580px → 416px、本体の欄 323px → 487px。
 
 ### 設計レビュー（技術的妥当性・Code）
 
