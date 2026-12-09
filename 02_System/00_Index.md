@@ -1,0 +1,29 @@
+﻿# システムドキュメント (02_System)
+
+開発の**全体方針・運用・ロードマップ**を集約。
+
+FVTT 実装の技術詳細は [01_Wiki](../01_Wiki/00_Index.md) を参照。
+
+## 目次
+
+| ドキュメント | 内容 |
+|---|---|
+| [Project_Overview.md](Project_Overview.md) | プロジェクト概要、著作権、現状 |
+| [Development_Rules.md](Development_Rules.md) | 命名規約、実装方針、禁止事項 |
+| [Roadmap.md](Roadmap.md) | 全フェーズのロードマップ（現在フェーズの正本） |
+| [Phase_Operations.md](Phase_Operations.md) | フェーズ進行ルール、TASKS ファイル運用 |
+| [Audit_and_Review.md](Audit_and_Review.md) | メカニクス監査 vs 設計レビュー |
+| [Release_Process.md](Release_Process.md) | バージョニング、リリース手順 |
+| [Roles_and_Workflow.md](Roles_and_Workflow.md) | ユーザー / Claude Code 分担 |
+| [Documentation_Map.md](Documentation_Map.md) | 全ドキュメントの所在マップ |
+
+## セッション開始時
+
+1. 本フォルダの [Roadmap.md](Roadmap.md) で現フェーズ確認
+2. ルート `CLAUDE.md` §2.2 と照合
+3. 現フェーズの Wiki → [01_Wiki/Phases/](../01_Wiki/Phases/)
+4. 実装詳細 → [01_Wiki/00_Index.md](../01_Wiki/00_Index.md)
+
+## 現在フェーズ
+
+現在フェーズの正本は [Roadmap.md](Roadmap.md)（本ファイルは固定値を持たない）。
