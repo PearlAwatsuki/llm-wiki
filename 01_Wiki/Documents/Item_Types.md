@@ -26,7 +26,9 @@
 | noPrepareRequired | BooleanField | 準備不要で使用可の例外（部位「-」品など・2026-06-26） |
 | fromStyleSkillKey | StringField | スタイル技能由来マーク（フェーズ10-2・自動取得の重複防止。プレフィックス照合） |
 | isMutantOrgan / isShiki / shikiType | Boolean/String | 特性フラグ（フェーズ10-2）: 変異器官・式神装備（タイプ= attack/defense/drive/independent） |
-| isDerivedData / hasDerivedData / derivedDataRefs | Boolean/Array | 派生データ（フェーズ10-2）: 本体＝常備化経験点を消費しない／派生元＝取得時に `derivedDataRefs`（uuid+name）から自動生成 |
+| company | String | 企業（2026-12-10）: 解説冒頭の「企業/種別：」から移した企業名。シートのヘッダー・辞典カードの名前の上に出す |
+| furigana | String | フリガナ（2026-12-10）: 公式のルビ。辞典ブラウザのあいうえお順の読み・カードのルビ |
+| isDerivedData / derivedDataRefs（hasDerivedData は 2026-12-09 廃止） | Boolean/Array | 派生データ（フェーズ10-2）: 本体＝常備化経験点を消費しない／派生元＝取得時に `derivedDataRefs`（uuid+name）から自動生成 |
 | quantity | SchemaField | `{value, max}` — 消費アイテムの現在/最大個数 |
 | buy | SchemaField | `{mode: none/value/reference, value}` — 購入値 |
 | preserveExp | SchemaField | `{mode: none/value/reference, value}` — 常備化経験点 |
@@ -53,7 +55,7 @@
 | **style** | base | isPersona, isKey, level(1-3), miracle, reason/passion/life/mundane (value/control) |
 | **miracle** | base + usage | furigana, usageCondition, uses（isKill/isDefence/isAll はフェーズ17 で撤去・usageCount は uses へ一本化済み・**isUsed は 2026-09-05 に廃止**＝残り使用回数と二重管理だった）, **asOther** `{mode: ""\|choice\|log, selected=選んだ効果の uuid, choices[{skillUuid=区分の技能, uuid=参照先の神業}]}`（17-5・他の神業として使う: 《万能道具》《半身》《神意》=choice＝〈フォルム〉等を選ぶときに選んで固定・《突然変異》=log。区分と参照先は**どちらもドロップ**で指定） |
 | **generalSkill** | base + usage + skillBase | generalSkillCategory, initialSkill, onomasticSkill |
-| **styleSkill** | base + usage + skillBase | unique, style, comboSkill[], timing[], target, range, confrontation[], uses, special/performance/secret/mystery, 自動取得（フェーズ10-2: acquiresOutfit, autoAcquireItems[], autoAcquireActors[], weaponUseMandatory）, 取得・経験点（フェーズ10-3: expFree, excludeFromCount, levelRef `{enabled, key}`）, 神業書き換え（フェーズ17-7: miracleRewrite） |
+| **styleSkill** | base + usage + skillBase | unique, style, comboSkill[], timing[], target, range, confrontation[], uses, special/performance/secret/mystery, 自動取得（フェーズ10-2: autoAcquireItems[]＝インポートボックスで関連付け, weaponUseMandatory。acquiresOutfit スイッチは 2026-12-09 廃止・autoAcquireActors は 2026-07-08 廃止）, 取得・経験点（フェーズ10-3: expFree, excludeFromCount, levelRef `{enabled, key}`）, 神業書き換え（フェーズ17-7: miracleRewrite） |
 | **weapon** | base + outfitBase + extensible | attack `{damageType, value}`, guardValue `{mode,value}`, range `{min,max}`, **isFleshChange**（生身変更装備・フェーズ10-6） |
 | **armor** | base + outfitBase | defence `{mode,S_defence,P_defence,I_defence}`, controlMod `{mode,value}` |
 | **ianus** | base + outfitBase + extensible | controlMod `{mode,value}` |
