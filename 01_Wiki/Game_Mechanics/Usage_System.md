@@ -426,7 +426,8 @@ CLAUDE.md §4.3 より:
 
 ## 技能の数値供給の拡張（2026-11-21）
 
-- スタイル技能の `damageBonusCategories.{physical,mental,social}` はダメージ修正の供給先。攻撃を行う系統 `attackMethod` とは独立する。未設定・新規既定は各true（従来の全系統）、明示falseだけ除外し、全falseなら供給なし。既存の `dealsDamage` ゲートは変更しない。技能名から設定を推測しない。
+- スタイル技能の `damageBonusCategories.{physical,mental,social}` はダメージ修正の供給先。攻撃を行う系統 `attackMethod` とは独立する。未設定・新規既定は各true（従来の全系統）、明示falseだけ除外し、全falseなら供給なし。技能名から設定を推測しない。
+  - 2026-12-12 改め: ダメージ修正の供給は `dealsDamage`（攻撃の行動資格）から切り離した。攻撃の判定に加われば、適用系統の範囲で供給する。設定は技能シートの「判定」に置く（[Skill_Usage_Roadmap_2026-12-05](../../02_System/Skill_Usage_Roadmap_2026-12-05.md) の 6.96）。
 - 技能の `guardBonusSelf` / `guardBonusSelfStackable` はリアクション用途へ `guardBonuses` の技能由来行として供給する。評価は従来のパリー成立時のみ。ダメージ軽減量増幅には用いない。用途自身の受け値式・手動行・供給元表示は保持する。
 - 武器の式は既存の `@outfit.<識別キー>.guard.value`（実効値）や `.base`（素値）を使う。選択武器の自動エイリアスや複数武器の独自集約規則は追加しない。参照競合は既存の重複可・寄与選択に従う。
 - 用途シートは固有設定と技能寄与を別表示する。受け値行の入力がない部分送信では保存行を保持し、明示削除操作では削除する。
