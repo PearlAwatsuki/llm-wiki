@@ -37,7 +37,7 @@
 | hack | SchemaField | `{mode: none/value/reference, value}` — 電脳制御値 |
 | exclusive | ArrayField | 専用（フェーズ10-2 で自由記述→**辞典参照の配列** `{type: style/organization, key}` へ。指定のみで enforcement なし） |
 | part | ArrayField | `{rowId, kind, requirement, optional, value, partKey, slots, hostMajor, hostMinor, hostMinorExclude, hostFeature, hostKey, refSubKind}`。`requirement` は `and`（必須）／`or`（選択候補）、`optional` は行単位の任意。`partOrChoice` は選択候補の行番号。`partRelation` / `partOptional` は旧データの互換用。詳細は [装備部位](../Game_Rules/Outfits.md) |
-| uses | SchemaField | `{isLimit, type, max, spent}` — 使用回数（spent=消費済み・D&D 方式）。**max は StringField で数値も式も受ける**（2026-08-09「1シーンにレベル回」）。実効値は派生 `uses.maxTotal`＝式を解いた結果に AE が乗ったもので、**消費・表示は必ず実効値を読む**（`usesMaxTotalOf`・`scripts/data/item/uses.mjs`） |
+| uses | SchemaField | `{isLimit, type, max, spent}` — 使用回数（spent=消費済み・D&D 方式）。**max は StringField で数値も式も受ける**（2026-08-09「1シーンにレベル回」）。実効値は派生 `uses.maxTotal`＝式を解いた結果に AE が乗ったもので、**消費・表示は必ず実効値を読む**（`usesMaxTotalOf`・`scripts/data/item/uses.mjs`）。**追加の制限 `extraLimits`**（`[{type, max, spent}]`・2026-12-12）で期間の違う制限を複数持てる（下の「複数の制限」） |
 | majorCategory | StringField | 大分類（choices 付き）|
 | minorCategory | StringField | 小分類キー。大分類と連動。解説参照・その他にも対応 |
 | majorCategoryOther / minorCategoryOther | StringField | 主分類「その他」の自由記述 |
