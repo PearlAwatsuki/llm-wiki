@@ -32,6 +32,7 @@
 | `@skill.<key>.base` | 技能の素のレベル（level） |
 | `@skill.<key>.uses.maxTotal` / `.spent` | 使用回数の実効最大値／消費済み回数（対応する技能のみ） |
 | `@skill.<key>.suits.spade` / `.spadeTotal` | スートの素値／生成済みの実効値（heart、diamond、clubも同様） |
+| `@style.<key>.level` | スタイルレベル（［SL］・2026-12-12）。技能と同じく Item の保存構造（`@item.<key>.system.level`）は使わない。旧形は取り込み時の移行で `@style` へ変換する |
 
 その他のsystemフィールドも供給するが、すべてが実効値に置換されるわけではない。AE変更先 `system.abilities.life.value` とFormula `@abilities.life.value` の対応も、保存スキーマのパスが同じという意味ではない。
 
@@ -97,7 +98,7 @@ AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs
 
 ## 使用回数の最大値
 
-`uses.max` 欄は数値または式を受け付ける。技能レベル回なら `@skill.<key>.level`。
+`uses.max` 欄と追加の制限（`uses.extraLimits[].max`）は数値または式を受け付ける。技能レベル回なら `@skill.<key>.level`、［SL］回なら `@style.<スタイルの識別キー>.level`。
 
 この式はAE適用前に評価され、AEで増えたレベルを使用回数へ加算しない。その後、最大値へのAEが `uses.maxTotal` に適用される。端数は切り捨て、負値・評価不能は0。神業の母数はスタイルレベル連動で機械維持されるため、一般の式入力と同じ運用にはしない。
 
