@@ -68,6 +68,9 @@
     - 対決判定のカードにも同じ項目を出す。挙動は、カードの「リアクション」ボタンと同じ。
 13. カバーリングは、攻撃のカードの「カバーリング」ボタンから起動する。
 14. RL メニューの「対象ごとの勝敗を修正（手動）」は廃止する。
+15. AE の「組み合わせても重複しない」は廃止し、「重複可」1つにまとめる（2026-12-13 ユーザー指示）。
+    - 「重複可」が無い AE：1回の計算で当たった行のうち、最も効果の大きい1行だけを採る。組み合わせた判定で複数の技能に当たっても1回。
+    - 「重複可」がある AE：当たった行を全て足す。同じ AE の重ねがけも足す（今と同じ）。
 
 ## 欄をまとめる根拠（辞典の数え）
 
@@ -503,3 +506,30 @@
   - 6.97 の見出し「範囲をユーザーに確認する」を、全て入れる指示に合わせて改める。
   - 358 行の誤り（modifyDamage）を正す。
 - [ ] コミット（llm-wiki）
+
+### タスク15: 「組み合わせても重複しない」を「重複可」にまとめる
+
+**根拠（2026-12-13 の辞典の走査・AE 187件）:**
+- 記録: [AE_Formula_Duplication_Design_2026-09-20.md](AE_Formula_Duplication_Design_2026-09-20.md) の「AEの『重複可』は、同じAEの重複適用と、そのAE内の式キーの重複の両方を許可する」と同じ向き。
+- 「組み合わせても重複しない」が付いた AE は48件で、どれも「重複可」は付いていない。まとめた後も1行だけ採る。
+- 「重複可」が付いた AE は5件（〈記憶隠し〉〈封じ手〉〈悪魔の密告〉〈仁義なき戦い〉、アウトフィットのスターピース）。判定・ダメージの行を2行以上持つものは無い。
+- どちらも付いておらず、同じ種類の行を2行以上持つ AE は6件。〈軌道分析〉（回避・受け）、〈黒き指令〉（3系統の攻撃）、〈戦術予報〉〈弱点看破〉〈輝きは我にあり〉（与える肉体・精神ダメージ）、〈不屈の灯〉（受ける肉体・精神ダメージ）。1回の計算に当たるのはどれか1行なので、まとめた後も値は変わらない。
+- よって、辞典の値が変わる AE は無い。
+
+**ファイル:**
+- 変更: `scripts/data/item/helpers.mjs`（`_gatherBonusSources` の `eff.noComboStack` を `!eff.stackable` に。`collectActorEffectBuffs` と転送コピーの `noComboStack` を外す）
+- 変更: `scripts/core/effect-config-inject.mjs:301-310`（「組み合わせても重複しない」の欄を外す）
+- 変更: 起動時の移行（`scripts/core/migrations.mjs` の流儀）で、全 AE の `flags.tokyo-nova-axleration.noComboStack` を `setForcedDeletion` で消す。ワールドのアクター・アイテム・埋め込みアイテムの AE が対象。
+- 変更: 辞典の48件の AE から `noComboStack` を消す。
+- テスト: `tests/data/item/helpers.test.mjs`（211-226 行・404-409 行）
+
+- [ ] テストを書き換える（実データの値で）。
+  - 「重複可」なしの銭蜘蛛（`check.perception`・`check.stealth`・`check.cybertech` が各 +1）で〈知覚〉と〈電脳〉を組み合わせた判定 → `[{ name: "銭蜘蛛", value: 1 }]`。
+  - 同じ AE に「重複可」を付けると → `value: 2`。
+  - 式の内訳: 「重複可」なしなら `formulaRows` は採った1行だけ。
+  - `collectActorEffectBuffs` の結果に `noComboStack` が無い。
+- [ ] 失敗を確かめる → 実装 → 通るのを確かめる（`npx vitest run tests/data/item/helpers.test.mjs`）。
+- [ ] 移行のテスト: `noComboStack` を持つ AE から消え、他のフラグ（`stackable`・`effectId` など）は残る。
+- [ ] 辞典の48件から消し、隔離 Foundry で、銭蜘蛛を持つキャラクターが〈知覚〉と〈電脳〉を組み合わせた判定の内訳で +1 になるのを確かめる。
+- [ ] wiki: [Conditions.md](../01_Wiki/Game_Mechanics/Conditions.md)・[Audit_and_Review.md](Audit_and_Review.md) など「重複可」を説明している箇所に、1つにまとめた規則を書く。
+- [ ] コミット「feat: AE の『組み合わせても重複しない』を『重複可』にまとめる」
