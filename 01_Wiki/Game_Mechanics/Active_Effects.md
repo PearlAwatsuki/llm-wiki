@@ -31,6 +31,7 @@
 | `system.skill.<key>.level` | 一般技能・スタイル技能の実効レベル |
 | `system.skill.<key>.usesBounty` | 技能の報酬点使用可否 |
 | `system.skill.<key>.suits.spade` / `.heart` / `.diamond` / `.club` | 技能の使用可能スート |
+| `system.skill.<key>.qualification.<資格キー>` | 技能の行動資格のオン/オフ（2026-12-12）。資格キーは `reaction`（すべて）・`dodge`・`parry`・`physicalReaction`・`mentalReaction`・`socialReaction`・`moveBlockReaction`・`escapeBlockReaction`・`checkReaction`。値はオン/オフの選択。リアクションの照合だけが読み、技能シートの資格の欄と用途の自動入力は素の資格のまま（〈獣の巣〉〈剣圧〉） |
 
 技能キーは末尾 `*` による前方一致も受理する。`system.skill` は技能型に限定され、同じ識別キーのアウトフィットには適用しない。値バフは原則として実効値を変更し、編集用の素値を保持する。
 
