@@ -72,6 +72,7 @@
 | `system.damage.vsStyle.<key>` / `system.damage.vsWorks.<key>`      | 対象のスタイル／組織を条件とする加算               |
 | `system.damage.fromStyle.<key>` / `system.damage.fromWorks.<key>`  | 攻撃者のスタイル／組織を条件とする被ダメージ加算         |
 | `system.damage.vsWet` / `system.damage.vsNotWet`                   | 対象がウェット／非ウェットなら加算（末尾に `.<系統>` 可） |
+| `system.damage.reductionSkill` / `.<系統>` / `.<技能の key>`         | ［ダメージ軽減技能］の軽減量を増やす（値は正）。ダメージのカードの「技能を使う」で［ダメージ軽減技能］が参加したとき、1回の使用につき1回足す。`.<技能の key>` はその技能が参加したときだけ |
 | `system.damage.replaceTag.<元タグ>` / `system.damage.addTag.<元タグ>`    | タグ置換／追加。値はタグキー                   |
 | `system.ignore.all` / `system.ignore.bs` / `system.ignore.bs.<種別>` | 状態の効果を無視するマーカー                   |
 | `system.ignore.damage` / `system.ignore.damage.<系統>`               | ダメージ由来の状態の効果を無視するマーカー            |
