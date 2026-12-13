@@ -30,6 +30,7 @@
 | `system.handMaxSizeMod` | 手札上限修正（ネイティブ適用の例外） |
 | `system.skill.<key>.level` | 一般技能・スタイル技能の実効レベル |
 | `system.skill.<key>.usesBounty` | 技能の報酬点使用可否 |
+| `system.skill.<key>.uses.max` / `.uses.type` | 他の技能の使用回数の最大値／種別（期間）を変える（2026-12-13・本体 `e842e39`。〈ハヤブサⅢ〉「〈ハヤブサ〉の使用回数制限を1カットに1回に変更する」）。種別の上書きは対象の技能の実効の種別 `uses.typeTotal` に着地し、設定の種別は変えない。制限の一覧と期間の境界での回復は実効の種別を読む |
 | `system.skill.<key>.suits.spade` / `.heart` / `.diamond` / `.club` | 技能の使用可能スート |
 | `system.skill.<key>.qualification.<資格キー>` | 技能の行動資格のオン/オフ（2026-12-12）。資格キーは `reaction`（すべて）・`dodge`・`parry`・`physicalReaction`・`mentalReaction`・`socialReaction`・`moveBlockReaction`・`escapeBlockReaction`・`checkReaction`。値はオン/オフの選択。リアクションの照合だけが読み、技能シートの資格の欄と用途の自動入力は素の資格のまま（〈獣の巣〉〈剣圧〉） |
 
