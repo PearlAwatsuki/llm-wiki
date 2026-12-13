@@ -51,6 +51,7 @@
 | `system.check.comboSkill.single` | 「技能：単独」のスタイル技能の判定（2026-12-13） |
 | `system.check.withAbility.<能力値>` | その能力値を使った判定（能力値判定と技能判定・2026-12-13）。能力値はカードのスートで決まるため、カードを出した後の判定修正の算出で照合する。制御判定には乗らない |
 | `system.check.general.alone` | 一般技能1つだけで、組み合わせない判定（2026-12-13）。他の技能と組み合わせた判定・スタイル技能だけの判定には乗らない |
+| `system.check.society.<下位区分>.appearance` | その社会下位区分（国家・都市・業界・団体）の技能による登場判定（2026-12-13）。登場判定でない判定には乗らない |
 | `system.check.all.appearance` / `.information` | 登場判定／情報収集判定 |
 | `system.check.all.appearance.<area>` | 指定エリアへの登場判定 |
 | `system.check.<key>.appearance` / `.appearance.<area>` / `.information` | 指定技能の特殊判定 |
