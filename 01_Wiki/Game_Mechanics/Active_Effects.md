@@ -72,6 +72,7 @@
 | `system.damage.taken.S` / `.P` / `.I` / `.X`                       | 肉体ダメージ種別を指定した加算                  |
 | `system.damage.vsStyle.<key>` / `system.damage.vsWorks.<key>`      | 対象のスタイル／組織を条件とする加算               |
 | `system.damage.fromStyle.<key>` / `system.damage.fromWorks.<key>`  | 攻撃者のスタイル／組織を条件とする被ダメージ加算         |
+| `system.damage.fromStyleSkill.<key>` | 攻撃に使ったスタイル技能のスタイルを条件とする被ダメージ加算（2026-12-13）。攻撃の判定に参加したスタイル技能（判定中に足した技能も含む）の `system.style` を攻撃カード・ダメージカードの `attackSkillStyles` に記録して照合する。攻撃者がそのスタイルを持つだけでは合致しない。記録の無い古いカードは空 |
 | `system.damage.vsWet` / `system.damage.vsNotWet`                   | 対象がウェット／非ウェットなら加算（末尾に `.<系統>` 可） |
 | `system.damage.reductionSkill` / `.<系統>` / `.<技能の key>`         | ［ダメージ軽減技能］の軽減量を増やす（値は正）。ダメージのカードの「このダメージを修正する技能を使う」で［ダメージ軽減技能］が参加したとき、1回の使用につき1回足す。`.<技能の key>` はその技能が参加したときだけ |
 | `system.damage.replaceTag.<元タグ>` / `system.damage.addTag.<元タグ>`    | タグ置換／追加。値はタグキー                   |
