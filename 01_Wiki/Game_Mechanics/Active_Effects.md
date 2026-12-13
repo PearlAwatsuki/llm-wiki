@@ -27,6 +27,7 @@
 | `system.ar.max` | 付与ARの実効値 |
 | `system.characterDefence.S` / `.P` / `.I` | キャラクターの防御力への加算（2026-12-13）。防具・義体・ヴィークルの合計（`aggregateDefence`）に足し、ダメージ算出とアウトフィットタブの防御力の表示が同じ値を読む。素のキー `system.defence.S` は効果が乗る品自身の防御力のため、別の名前空間にした。準備していない品の効果は乗らない |
 | `system.guard.parry` | 自分がパリーしたときの受け値への加算（2026-12-13）。パリーが成立したとき（ファンブル・スート不一致でないとき）だけ、受け値の内訳に効果名で加わる。式は判定の結果（`@achievement` など）を参照できる。武器の受け値そのものを変える `system.guard.value` とは別 |
+| `system.control.<判定の種類>` | その種類の判定で、自分の制御値が目標値になるときの加算（2026-12-13）。判定の種類は `unmask`（正体を看破する判定）・`disguise`（正体を隠す判定）・`housingOption`（住宅オプションを解除する判定）。目標値「制御値」の用途の判定で、対象（1体）の効果から読む（〈人化〉ミメティック など）。能力値の制御値 `system.abilities.<能力値>.control` とは別 |
 | `system.condition.dealt.<種別>` / `system.condition.taken.<種別>` | 与える／受けるBSの強度への加算（2026-12-13）。用途の適用効果で状態を付けるとき、使用者の dealt と付与先の taken を強度に足す。結果は0未満にしない。強度の欄がある種別だけ。数字をカードで決める前の［衰弱］には足さない。RL が任意に付ける効果には足さない |
 | `system.bodySlot.<部位キー>.capacity` | 身体部位の容量 |
 | `system.baseAttack.damageType` | 生身のダメージ種別（S/P/I/X） |
@@ -52,6 +53,7 @@
 | `system.check.comboSkill.single` | 「技能：単独」のスタイル技能の判定（2026-12-13） |
 | `system.check.withAbility.<能力値>` | その能力値を使った判定（能力値判定と技能判定・2026-12-13）。能力値はカードのスートで決まるため、カードを出した後の判定修正の算出で照合する。制御判定には乗らない |
 | `system.check.general.alone` | 一般技能1つだけで、組み合わせない判定（2026-12-13）。他の技能と組み合わせた判定・スタイル技能だけの判定には乗らない |
+| `system.check.kind.<判定の種類>` | その種類の判定（2026-12-13・種類は `system.control.<判定の種類>` と同じ）。判定の種類は用途の「判定の種類」と RL の判定要求で選ぶ。能力値判定と技能判定に乗り、制御判定には乗らない。購入の判定は用途の種類のキー `system.check.purchase` で乗る（判定の種類としては選ばない） |
 | `system.check.society.<下位区分>.appearance` | その社会下位区分（国家・都市・業界・団体）の技能による登場判定（2026-12-13）。登場判定でない判定には乗らない |
 | `system.check.all.appearance` / `.information` | 登場判定／情報収集判定 |
 | `system.check.all.appearance.<area>` | 指定エリアへの登場判定 |
