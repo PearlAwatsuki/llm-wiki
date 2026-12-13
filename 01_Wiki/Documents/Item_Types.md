@@ -62,7 +62,7 @@
 | **cyborg** | base + outfitBase | defence, attack `{damageType, value}`, guardValue `{mode,value}` |
 | **tron** | base + outfitBase + extensible | なし |
 | **tap** | base + outfitBase + extensible | cycle `{mode,value}`, combatSpeedMod `{mode,value}`, **combatSpeedModGhostIgnore**（ゴースト時無視・フェーズ10-5） |
-| **vehicle** | base + outfitBase + extensible | speedFactor `{mode,value}`, passenger `{mode,value}`, controlMod `{mode,value}`, attack, defence |
+| **vehicle** | base + outfitBase + extensible | speedFactor `{mode,value}`, passenger `{mode,value}`, controlMod `{mode,value}`, attack, defence, guardValue `{mode,value}`（受け値・2026-12-13。受け値を持つ準備しているヴィークルはアウトフィットタブの「パリーで使用」とパリー用途の使用武器に選べる。「攻撃で使用」には出ない。玄歩） |
 | **residence** | base + outfitBase + extensible | appearanceTarget, cyberSecurity, analogSecurity, housingArea（UUID・エリアランクをバッジ表示＝フェーズ10-4）, useHousingAreaDrop |
 | **housingArea** | base | area（セキュリティランク: なし/レッド/**イエロー**(10-4追加)/グリーン/ホワイト/サンクチュアリ）, buyRatingMod, preserveExpMod, slotMod, *Mod 群（hideMod は廃止） |
 | **combiner** | base + outfitBase | combine `{source1, source2, appearance, params}`, isCombineActive, combatSpeedMod |

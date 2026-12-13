@@ -99,6 +99,7 @@
 | `system.cycle` / `system.combatSpeedMod` | サイクル／CS修正 |
 | `system.appearanceTarget` / `system.cyberSecurity` / `system.analogSecurity` | 住宅施設の各値 |
 | `system.uses.max` / `system.ammo.max` | 使用回数／装弾数の実効最大値 |
+| `system.range.step` / `system.range.stepMax` | 武器の射程を段階で足す（数・加算）と、足したときの上限の段階（`close`/`short`/`middle`/`long`/`superLong`・上書き）（2026-12-13・ロングボウ「射程に＋1段階する（最大で中）」）。最低・最大の射程をそれぞれずらす。上限を超えては足さず、もとから上限より長い射程は短くしない。上限が無ければ超遠まで。攻撃の射程とアウトフィットタブの表示は足した射程を読む |
 | `system.slot.capacity` / `system.slot.<種別>.capacity` | 通常／名前付きスロットの容量 |
 | `system.equip.required.<部位キー>` / `system.equip.alternative.<部位キー>` | 必須／代替部位の追加。値は0以上の整数となる式（0は追加なし） |
 | `system.name` | 名前装飾。値の `{}` は現在名に置換。なければ全置換 |
