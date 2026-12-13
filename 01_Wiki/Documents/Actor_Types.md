@@ -90,7 +90,7 @@
 - 各層とも「決定値（再計算不可・保存）＋修正値（ライブ）」で表現。旧 `mod` フィールドは削除済み。
 - 実効値 `baseTotal / valueTotal / currentTotal / displayTotal` は派生算出（保存しない）。AE は仮想名前空間 `system.cs.base|value|current` に着地する（[Active_Effects.md](../Game_Mechanics/Active_Effects.md) 大原則6）。
 - シート表示は単一「CS」で**自動制御**: カット進行中＝カレント／それ以外＝CS。initiative は `@system.combatSpeed.displayTotal`。guest / troop は `attributes.mjs` のフォールバック派生で同式を解決（extra は combatSpeed 自体を持たない）。
-- UI はキャストシート戦闘タブの CS ボックス（正本 [Combat_Flow.md](../Game_Rules/Combat_Flow.md)「コンバットスピード」）。
+- UI はキャストシートのサイドバーの CS（2026-11-28 のタブ再編までは戦闘タブの CS ボックス）（正本 [Combat_Flow.md](../Game_Rules/Combat_Flow.md)「コンバットスピード」）。
 
 ## アウトフィット集計（cast）
 

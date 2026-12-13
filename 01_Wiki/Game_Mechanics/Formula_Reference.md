@@ -58,12 +58,12 @@
 
 短縮時に組み替えるのは `attack`・`guard`・`defence`・`slot`。その他は元のsystemの形を引き継ぐ。たとえば `.hack.value` は素値で、実効値は `.hack.total`。`uses.max` は式文字列を含み得るため、数値参照には `uses.maxTotal` を使う。
 
-## 戦闘タブの武器・準備しているヴィークル（2026-12-13）
+## アウトフィットタブで選んだ武器・準備しているヴィークル（2026-12-13）
 
 | 参照キー | 意味 |
 |---|---|
-| `@weapon.*` | 戦闘タブの「攻撃で使用」の武器。形は `@outfit.<key>` と同じ（`@weapon.attack.value`・`@weapon.guard.value` は数値）。選んでいなければ生身（戦闘タブの表示と同じ値＝素の攻撃力・受け値＋修正） |
-| `@weapon-parry.*` | 戦闘タブの「パリーで使用」の武器。扱いは `@weapon` と同じ |
+| `@weapon.*` | アウトフィットタブの「攻撃で使用」の武器。形は `@outfit.<key>` と同じ（`@weapon.attack.value`・`@weapon.guard.value` は数値）。選んでいなければ生身（アウトフィットタブの表示と同じ値＝素の攻撃力・受け値＋修正） |
+| `@weapon-parry.*` | アウトフィットタブの「パリーで使用」の武器。扱いは `@weapon` と同じ |
 | `@vehicle.*` | 準備しているヴィークル。形は `@outfit.<key>` と同じ。準備していなければ `@vehicle.defence.S/P/I` は0 |
 
 装備している武器・ヴィークルの値を使う技能の値を辞典に初期値として入れるため（〈堅牢なる盾〉「準備している武器ひとつの受け値」・〈アイアンジャック〉「操縦するヴィークルの防御力」）。本体 `9120db7`（@vehicle）・`7c45102`（@weapon / @weapon-parry）。辞典の例: 〈羅刹刃〉`@weapon.attack.value`、〈パリングショット〉`@weapon-parry.attack.value - @weapon-parry.guard.value`。
