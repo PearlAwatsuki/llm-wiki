@@ -25,6 +25,7 @@
 | `system.abilities.<能力>.value` / `.control` | 能力値／制御値の実効値 |
 | `system.cs.base` / `system.cs.value` / `system.cs.current` | CSベース／CS／CSカレント |
 | `system.ar.max` | 付与ARの実効値 |
+| `system.characterDefence.S` / `.P` / `.I` | キャラクターの防御力への加算（2026-12-13）。防具・義体・ヴィークルの合計（`aggregateDefence`）に足し、ダメージ算出とアウトフィットタブの防御力の表示が同じ値を読む。素のキー `system.defence.S` は効果が乗る品自身の防御力のため、別の名前空間にした。準備していない品の効果は乗らない |
 | `system.bodySlot.<部位キー>.capacity` | 身体部位の容量 |
 | `system.baseAttack.damageType` | 生身のダメージ種別（S/P/I/X） |
 | `system.handMaxSizeMod` | 手札上限修正（ネイティブ適用の例外） |
