@@ -24,7 +24,7 @@ D&D と違い TNX の BS は**効果が一意固定でなく、効果値がイ�
 - **アイテムバフ（v2）と condition は別系統**:
   - アイテムバフ … 変更タブで `key+mode+value` を手打ち（自由・Active_Effects v2）。
   - condition … status で貼り、詳細タブの専用欄で効果値を設定、適用はコード（kind 駆動）。
-- 重複は既存の重複可フラグ（`stackable`）。**重複明記の BS のみ true**。非重複は最大採用（強度違いは最大 n）。
+- 重複は既存の重複可フラグ（`stackable`）。**重複明記の BS のみ true**。非重複は最大採用（強度違いは最大 n）。1つの効果から1回の判定が受ける修正は1回分（「重複可」の規則は [Active_Effects.md](Active_Effects.md)「条件・評価・重複・持続」・2026-12-13）。
 - 効果文はルール本文を焼き込まず**ユーザー入力**（AE の description を流用、§4.1）。
 
 ## 1. condition のフラグ・スキーマ（`flags.tokyo-nova-axleration`）
