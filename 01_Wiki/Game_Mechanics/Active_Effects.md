@@ -45,6 +45,8 @@
 | `system.check.<key>` | 指定技能判定（末尾 `*` 可） |
 | `system.check.style.<key>` / `system.check.works.<key>` | スタイル／組織の技能判定 |
 | `system.check.society.nation` / `.city` / `.industry` / `.organization` | 社会技能の下位区分 |
+| `system.check.unique.<特殊の値>` | スタイル技能の「特殊」がその値の技能の判定（例 `troopAcquire`＝トループ取得技能・2026-12-13） |
+| `system.check.comboSkill.single` | 「技能：単独」のスタイル技能の判定（2026-12-13） |
 | `system.check.all.appearance` / `.information` | 登場判定／情報収集判定 |
 | `system.check.all.appearance.<area>` | 指定エリアへの登場判定 |
 | `system.check.<key>.appearance` / `.appearance.<area>` / `.information` | 指定技能の特殊判定 |
