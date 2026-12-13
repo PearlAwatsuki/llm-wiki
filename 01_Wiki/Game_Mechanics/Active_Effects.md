@@ -87,6 +87,8 @@
 | `system.damage.vsWet` / `system.damage.vsNotWet`                   | 対象がウェット／非ウェットなら加算（末尾に `.<系統>` 可） |
 | `system.damage.reductionSkill` / `.<系統>` / `.<技能の key>`         | ［ダメージ軽減技能］の軽減量を増やす（値は正）。ダメージのカードの「このダメージを修正する技能を使う」で［ダメージ軽減技能］が参加したとき、1回の使用につき1回足す。`.<技能の key>` はその技能が参加したときだけ |
 | `system.damage.replaceTag.<元タグ>` / `system.damage.addTag.<元タグ>`    | タグ置換／追加。値はタグキー                   |
+| `damage.replaceEntry.<チャート>.<番号>` | 自分が受けるダメージのチャートの、その番号の項目の効果を変える（2026-12-14）。値は受ける状態のキー（「,」で複数）。例 剣龍 `damage.replaceEntry.physical.17` = `weakness`、フェイシャルリム `damage.replaceEntry.physical.18` = `weakness`。負傷（番号・治療）は残り、その項目の効果（付ける状態・負傷そのものの効果・AR の減少・派生ダメージ）は起きず、値の状態を受ける。チャートは physical / mental / social |
+| `damage.dealtReplaceEntry.<チャート>.<番号>` | 武器に持たせる。その武器を使った攻撃で、相手のチャートのその番号の項目の効果を変える（2026-12-14）。例 ゲシュペンスト `damage.dealtReplaceEntry.physical.19` = `dead`、キルナイン（準備先に適用）`damage.dealtReplaceEntry.physical.9` = `doped-major`。攻撃に使った武器の効果だけを読む。受ける側の置き換えと同じ番号なら、こちらを使う |
 | `system.ignore.all` / `system.ignore.bs` / `system.ignore.bs.<種別>` | 状態の効果を無視するマーカー                   |
 | `ignore.bs.<種別>.reaction` | リアクションの判定でだけ、その状態の効果を無視する（2026-12-14・〈シェイクオフ〉）。達成値への修正と、その判定の制御値への修正の両方 |
 | `system.ignore.damage` / `system.ignore.damage.<系統>`               | ダメージ由来の状態の効果を無視するマーカー            |
