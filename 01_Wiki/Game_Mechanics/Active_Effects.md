@@ -27,6 +27,7 @@
 | `system.ar.max` | 付与ARの実効値 |
 | `system.characterDefence.S` / `.P` / `.I` | キャラクターの防御力への加算（2026-12-13）。防具・義体・ヴィークルの合計（`aggregateDefence`）に足し、ダメージ算出とアウトフィットタブの防御力の表示が同じ値を読む。素のキー `system.defence.S` は効果が乗る品自身の防御力のため、別の名前空間にした。準備していない品の効果は乗らない |
 | `system.guard.parry` | 自分がパリーしたときの受け値への加算（2026-12-13）。パリーが成立したとき（ファンブル・スート不一致でないとき）だけ、受け値の内訳に効果名で加わる。式は判定の結果（`@achievement` など）を参照できる。武器の受け値そのものを変える `system.guard.value` とは別 |
+| `system.condition.dealt.<種別>` / `system.condition.taken.<種別>` | 与える／受けるBSの強度への加算（2026-12-13）。用途の適用効果で状態を付けるとき、使用者の dealt と付与先の taken を強度に足す。結果は0未満にしない。強度の欄がある種別だけ。数字をカードで決める前の［衰弱］には足さない。RL が任意に付ける効果には足さない |
 | `system.bodySlot.<部位キー>.capacity` | 身体部位の容量 |
 | `system.baseAttack.damageType` | 生身のダメージ種別（S/P/I/X） |
 | `system.handMaxSizeMod` | 手札上限修正（ネイティブ適用の例外） |
