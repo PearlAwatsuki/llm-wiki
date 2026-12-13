@@ -50,6 +50,7 @@
 | `system.check.unique.<特殊の値>` | スタイル技能の「特殊」がその値の技能の判定（例 `troopAcquire`＝トループ取得技能・2026-12-13） |
 | `system.check.comboSkill.single` | 「技能：単独」のスタイル技能の判定（2026-12-13） |
 | `system.check.withAbility.<能力値>` | その能力値を使った判定（能力値判定と技能判定・2026-12-13）。能力値はカードのスートで決まるため、カードを出した後の判定修正の算出で照合する。制御判定には乗らない |
+| `system.check.general.alone` | 一般技能1つだけで、組み合わせない判定（2026-12-13）。他の技能と組み合わせた判定・スタイル技能だけの判定には乗らない |
 | `system.check.all.appearance` / `.information` | 登場判定／情報収集判定 |
 | `system.check.all.appearance.<area>` | 指定エリアへの登場判定 |
 | `system.check.<key>.appearance` / `.appearance.<area>` / `.information` | 指定技能の特殊判定 |
