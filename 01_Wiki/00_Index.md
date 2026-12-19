@@ -11,8 +11,7 @@
 
 | 項目 | 値 |
 |---|---|
-| 対象 FVTT | v13.351 動作確認済 (`minimum: 11`) |
-| 現在フェーズ・版数 | [../02_System/Roadmap.md](../02_System/Roadmap.md) が正本（本表は固定値を持たない） |
+| 対象 FVTT・版数 | `system.json` の `compatibility`・`version` が正本 |
 | 判定方式 | カード (Cards API)。ダイスロールなし |
 | データ定義 | DataModel。`template.json` 廃止済 |
 
@@ -34,6 +33,7 @@
 | [Item_Types.md](Documents/Item_Types.md) | Item 型・共通 template |
 | [Outfit_Category_Keys.md](Documents/Outfit_Category_Keys.md) | アウトフィット大分類8種・小分類40種の保存キー、特殊値、AE指定 |
 | [Card_Types.md](Documents/Card_Types.md) | Card 型・Cards API 連携 |
+| [Vehicle_Actor_Design.md](Documents/Vehicle_Actor_Design.md) | ヴィークルアクター |
 
 ### UI — シートとインターフェース
 
@@ -72,46 +72,16 @@
 | [Experience_Points.md](Game_Mechanics/Experience_Points.md) | EXP 計算・同期・User 移行 |
 | [Usage_System.md](Game_Mechanics/Usage_System.md) | usage テンプレート (判定基盤) |
 | [Check_System.md](Game_Mechanics/Check_System.md) | 判定システム実装設計（UIフロー・データ構造） |
-| [Active_Effects.md](Game_Mechanics/Active_Effects.md) | AE 適用モデル（派生値・モードA/B・棚卸し。フェーズ9 中核設計） |
+| [Active_Effects.md](Game_Mechanics/Active_Effects.md) | AE 適用モデル（派生値・モードA/B・棚卸し） |
 | [Formula_Reference.md](Game_Mechanics/Formula_Reference.md) | 式の公開参照キー（`@abilities`／`@skill`／`@outfit`／`@item`／`@parent`／`@achievement`／`@diff`／`@card`） |
 | [Focus_System_Mechanics.md](Game_Mechanics/Focus_System_Mechanics.md) | FS判定の実装設計（設定ページ・正本＝ワールド設定・パネル・進行修正・判定要求プリセット） |
-
-### Migration — 移行・互換
-
-| ファイル | 内容 |
-|---|---|
-| [Foundry_v13.md](Migration/Foundry_v13.md) | v13 移行で判明した API 変更と対応状況 |
 
 ### Issues — 既知課題
 
 | ファイル | 内容 |
 |---|---|
 | [Active_Issues.md](Issues/Active_Issues.md) | 未解消の既知課題 |
-| [Resolved_Issues.md](Issues/Resolved_Issues.md) | 解消済み課題の要約 |
-
-### Phases — フェーズ別作業
-
-| ファイル | 内容 |
-|---|---|
-| [Completed_Phases.md](Phases/Completed_Phases.md) | フェーズ0/A/B/1/2 の完了内容 |
-| [Phase_3_Tasks_Detail.md](Phases/Phase_3_Tasks_Detail.md) | フェーズ3 完了記録 |
-| [Phase_4_Tasks_Detail.md](Phases/Phase_4_Tasks_Detail.md) | フェーズ4 完了記録 |
-| [Phase_5_Tasks_Detail.md](Phases/Phase_5_Tasks_Detail.md) | フェーズ5 完了記録 |
-| [Phase_6_Tasks_Detail.md](Phases/Phase_6_Tasks_Detail.md) | フェーズ6 完了記録 |
-| [Phase_7_Tasks_Detail.md](Phases/Phase_7_Tasks_Detail.md) | フェーズ7 完了記録（判定システム 設計） |
-| [Phase_8_Tasks_Detail.md](Phases/Phase_8_Tasks_Detail.md) | フェーズ8 完了記録（判定システム 実装） |
-| [Phase_9_Tasks_Detail.md](Phases/Phase_9_Tasks_Detail.md) | フェーズ9 完了記録（ActiveEffect / 派生値計算） |
-| [Phase_10_Tasks_Detail.md](Phases/Phase_10_Tasks_Detail.md) | フェーズ10 完了記録（既存シート関連のやり残し総仕上げ） |
-| [Phase_11_Tasks_Detail.md](Phases/Phase_11_Tasks_Detail.md) | フェーズ11 完了記録（guest / troop / extra シート） |
-| [Phase_12_Tasks_Detail.md](Phases/Phase_12_Tasks_Detail.md) | フェーズ12 完了記録（攻撃判定 / ダメージ算出 / FS判定基幹） |
-| [Phase_12_Implementation_Plan.md](Phases/Phase_12_Implementation_Plan.md) | フェーズ12 残作業の実装計画（T1〜T11・作業順序と依存） |
-| [Phase_13_Tasks_Detail.md](Phases/Phase_13_Tasks_Detail.md) | フェーズ13 完了記録（戦闘システム＝カット進行） |
-| [Phase_14_Tasks_Detail.md](Phases/Phase_14_Tasks_Detail.md) | フェーズ14 完了記録（セッション進行） |
-| [Phase_15_Tasks_Detail.md](Phases/Phase_15_Tasks_Detail.md) | フェーズ15 完了記録（時間・使用回数管理） |
-| [Phase_16_Tasks_Detail.md](Phases/Phase_16_Tasks_Detail.md) | フェーズ16 完了記録（辞典ブラウザ＋購入・改造判定UI） |
-| [Phase_17_Tasks_Detail.md](Phases/Phase_17_Tasks_Detail.md) | フェーズ17 計画（神業・神業由来の印・打ち消し/防御・派生神業） |
 
 ## 関連
 
 - 開発方針・ロードマップ → `../02_System/`
-- Claude Code 向け指針 → プロジェクトルート `CLAUDE.md`

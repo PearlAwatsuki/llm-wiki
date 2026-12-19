@@ -1,10 +1,10 @@
 # 判定システム
 
-> **2026-11-20 更新**: リアクション用途を `reaction` に統合し、技能の `actionQualifications` と独立した対決手段から資格を解決する。旧タイプによる資格判定の記述は履歴。現行仕様・移行・検証範囲は [用途システム](Usage_System.md) 冒頭を参照。技能定義・用途固有設定・実効値の分離は維持する。
+> リアクション用途は `reaction` に統合し、技能の `actionQualifications` と独立した対決手段から資格を解決する。現行仕様・移行・検証範囲は [用途システム](Usage_System.md) 冒頭を参照。技能定義・用途固有設定・実効値の分離は維持する。
 
-TNX の判定ルールの正本。フェーズ7（設計）で言語化・確定。
+TNX の判定ルールの正本。
 
-> **2026-11-15：用途設定の責務分離**。技能定義・用途固有入力・実効値を分ける現行方針は [用途システム](Usage_System.md) に記載。エディタと起動・再判定は同じ純粋関数で技能由来の修正を導出する。判定式の評価や重複採否のルールは変更しない。
+> **用途設定の責務分離**。技能定義・用途固有入力・実効値を分ける現行方針は [用途システム](Usage_System.md) に記載。エディタと起動・再判定は同じ純粋関数で技能由来の修正を導出する。判定式の評価や重複採否のルールは変更しない。
 
 ## 判定の種類
 
@@ -87,7 +87,7 @@ totalValue = growth + Σ(style.value × styleLevel) + mod + effectMod + abilityO
 
 ## UIフロー
 
-### HUD中心フロー（確定 2026-06-15、フェーズ8-3で変更）
+### HUD中心フロー
 
 **カード選択はダイアログではなく HUD で行う。** ダイアログは判定コンテキスト（種別・スート・目標値）の表示のみ。
 
@@ -106,18 +106,18 @@ totalValue = growth + Σ(style.value × styleLevel) + mod + effectMod + abilityO
 9. 達成値計算 → チャットに結果カード投稿
 10. ダイアログを閉じると判定キャンセル（`_onClose` → `TnxCheckFlow.cancel()`）
 
-#### RL 主導（判定要求、フェーズ8-5で実装）
+#### RL 主導（判定要求）
 
 1. 左サイドバー（GM のみ表示）のボタン → `TnxRlRequestApp` 起動
 2. 対象アクター・判定種別（能力/技能）・能力値 or 技能・目標値を設定
 3. 「要求を送信」→ チャットに判定要求カードを投稿（全員に見える）
-4. 対象アクターの**所有者権限を持つユーザー**がカードの「判定する」ボタンをクリック（2026-07-19: ユーザー選択方式を廃止しアクター登録方式へ）
+4. 対象アクターの**所有者権限を持つユーザー**がカードの「判定する」ボタンをクリック
 5. 上記プレイヤー主導フロー(2〜9)が実行される
 6. 達成値計算 → 要求カードを更新（結果を反映） — socket 送信経由
 
-チャットカードの更新（ステップ6）にはソケット通信が必要（KI-006 解決込みでフェーズ8-5 実装）。
+チャットカードの更新（ステップ6）にはソケット通信が必要。
 
-## チャット表示内容（判定結果カード）（確定 2026-06-15）
+## チャット表示内容（判定結果カード）
 
 - 判定者名
 - 技能名: 組み合わせ技能を「+」でつなぐ（例: 〈射撃〉+〈知覚〉）。能力値判定は能力値名
@@ -130,7 +130,7 @@ totalValue = growth + Σ(style.value × styleLevel) + mod + effectMod + abilityO
 ## RL 判定要求の対象
 
 複数対象への同時送信が基本（Monk's Token Bar 方式）。全員とは限らず選択制。
-対象は**アクター（キャスト）を登録**する（2026-07-19 ユーザー指示: ユーザー選択方式を廃止。
+対象は**アクター（キャスト）を登録**する（
 「判定する」はそのアクターの所有者権限を持つユーザーが押せる＝接続状況・キャラクター割り当てに
 依存しない）。制御判定要求（controlNegate）も同じ targets 形式（actorId/actorName のみ）に統一。
 
@@ -143,11 +143,9 @@ totalValue = growth + Σ(style.value × styleLevel) + mod + effectMod + abilityO
 
 ## 情報収集項目（アクトシート連動）
 
-アクトシート（JournalEntry の flags）で情報収集項目を管理する。
+アクトシート（JournalEntry の flags）で情報収集項目を管理する。扱いの正本は [Scenario_Progress](../Game_Rules/Scenario_Progress.md)「情報収集判定の扱い」。
 
-> **実装状況（2026-07-20 コードとの突き合わせで訂正）**: 実装されているのは **RL 側の項目編集 UI（データ構造の CRUD）と、技能行のボタンから TN 付きで判定ダイアログを開く配線**までである。**「情報収集判定」というメカニクスは未実装**。以下の「判定トリガーの設計方針」は**方針であって実装ではない**。従前この節と下表が「実装済み／✅」とだけ書かれていたため、以降の作業で実装済みメカニクスとして参照され続けていた。
-
-### データ構造（実装済み）
+### データ構造
 
 ```javascript
 // JournalEntry.getFlag("tokyo-nova-axleration", "infoItems")
@@ -159,140 +157,86 @@ infoItems = [
     contents: [
       {
         id: "contentId",
-        isDisclosed: boolean, // 調査済み（入手済み）かどうか
+        text: "情報の内容テキスト",
+        isDisclosed: boolean, // 開示済みかどうか
         skills: [
-          { id: "skillId", name: "技能名（テキスト）", tn: 12 }
-          // tn = 目標値（Target Number）
-          // name は自由記述テキスト、Itemへの参照ではない
+          { id: "skillId", identificationKeys: ["技能の識別キー"], tn: 12 }
+          // 表示名は識別キーから辞典で引く。識別キーの無い自由記述行は name を持つ
         ],
-        text: "情報の内容テキスト（公開時に表示）"
+        tiers: [              // 同じ行で目標値を上げると追加で判明する内容
+          { id: "tierId", text: "...", isDisclosed: boolean,
+            targets: [{ id: "targetId", skillId: "skillId", tn: 15 }] }
+        ]
       }
     ]
   }
 ]
 ```
 
-### 判定トリガー（設計方針・**未実装**）
+書き込みは `updateInfoItems`（`scripts/session/info-items.mjs`）で直列化し、公開操作と判定による開示が競合しないようにする。
 
-- プレイヤーが HUD または公開済み情報カード上のスキル行をクリック
-- `name`（技能名テキスト）と `tn`（目標値）が判定ダイアログに自動入力される
-- どのキャストの技能 Item と対応するかは自動解決しない（テキスト表示のみ）
-- プレイヤーはダイアログ内でカード選択と報酬点を指定して判定を実行
+### 判定の起動と開示
 
-#### 現状の実装（`_onStartInfoSkillCheck`・`scripts/journal/tnx-scenario-sheet.mjs`）
+実装は `scripts/flow/info-gathering.mjs`。
 
-アクトシート「情報」タブの技能行の ◆ ボタンから `TnxCheckFlow.open({ type: "skillCheck", actorId: game.user.character.id, skillIds: [], skillLabel: 技能名テキスト, targetValue: tn, validSuits: 全スート })` を直接呼ぶ。
+- **起動**: HUD の情報項目にある判定ボタン（項目に1つ）から `startInfoGatheringCheck` を呼ぶ。アクト開始済みで、担当キャラクターがいることが前提。
+- **応じ方**: 指定への応答ダイアログ（`designation-response`）が1回で選ばせる。指定技能（未所持はグレーアウト）・代用技能・指定充足・代用判定（目標値の行ごとに常設）。→ [指定技能への応答](#指定技能への応答)
+- **開示**: 判定成功で RL の承認なしに自動開示する。達成値以下の目標値の内容はまとめて開示する。回数制限は設けない（「基本1シーン1回」は卓が守る）。
+- **書き込みの委譲**: アクトジャーナルは GM 所有なので、PL の開示はソケットで GM に委ねる。アクティブな GM がいなければ PL に警告する。
+- **卓への公開**: 開示を実際に適用した後、GM 側が結果カードへ「情報を開示した」の行を加え、今回新たに判明した分の公開カードを送る。どちらも新規開示があったときだけ行う。
+- **報酬点**: `usesBounty` に関わらず使える（→ [Bounty_Points](../Game_Rules/Bounty_Points.md)）。
 
-#### 未実装の項目（2026-07-20 に列挙）
+## 判定起動の対象
 
-- **技能が解決されない**: `skillIds` が空のため `TnxCheckFlow._computeCheckBonus` の分岐で criteria が `ability` に落ちる（技能レベル・技能バフ・組み合わせのいずれも乗らない）。実質は**能力値判定に技能名の文字列ラベルを貼ったもの**。[Check_Rules](../Game_Rules/Check_Rules.md)「技能指定判定の代用」も効かない。
-- **PL 側の起動導線が無い**: ボタンは RL のアクトシート内にのみ存在し、`game.user.character` で走る（RL が押せば RL のキャラクターで判定される）。上記「設計方針」の HUD／公開情報カードからの起動は未着手。
-- **結果が情報項目に還らない**: 成功しても `isDisclosed` は立たず情報テキストも開示されない（調査済みは RL の手動トグルのみ）。判定 → 開示のループが存在しない。
-- **ルール上の枠組みが無い**: 舞台裏・基本1シーン1回（→ [Scenario_Progress](../Game_Rules/Scenario_Progress.md)）は未実装。前提となるシーン管理がフェーズ14以降。
-
-なお**報酬点の無条件付与は仕様どおり**（`usesBounty` フラグに関わらず消費可能・2026-07-16 ユーザー裁定 → [Bounty_Points](../Game_Rules/Bounty_Points.md)）。
-
-#### 着手時期（2026-07-20 ユーザー裁定）
-
-**セッション進行の土台（セッション進行＝フェーズ14／時間単位管理＝フェーズ15）が揃ってから着手する**（「実セッションに大きく関わる部分なので、実セッションを行う土台がそろってから」）。**技能解決や PL 導線だけを先に是正することはしない**——舞台裏・基本1シーン1回というシーン単位の制約と不可分で、土台なしに起動経路だけ整えても作り直しになるため。
-
-~~**着手先＝フェーズ16（単独フェーズ）**（2026-08-06 ユーザー指示・ロードマップ再編）。HUD・アクトシート・判定システムの**3つにまたがるスコープ**を持つため、他フェーズに相乗りさせず単独で扱う。舞台裏判定の**枠組み**（非登場者・シーン単位の制約）はフェーズ14 で作り、情報収集判定はそこに刺さるインスタンスとして 16 で実装する。従来 wiki 内で「フェーズ16-17」（Scenario_Progress）と「14/15 の後」（本ページ）に割れていた指し先は、この再編で一本化された（監査 2026-07-20 に起票した矛盾の解消）。~~
-
-**→ 着手先＝フェーズ14-9 に統合（2026-08-16 ユーザー提案・ロードマップ再編）**。アクトシートの編集・データ構造・開示管理・送信カードは 14-8 で完成済みで、残るは HUD 表示と判定への統合のみ。「シーン単位の回数制限」は**設けない**（2026-08-16 裁定＝卓運用の「基本1シーン1回」は卓が守る・システムは制限しない）ため、フェーズ15 を待つ理由も消えた。裁定の正本は [Scenario_Progress](../Game_Rules/Scenario_Progress.md)「情報収集判定の裁定」（3段階の公開状態・自動開示・一括開示・HUD 表示）。
-
-## フェーズ8 スコープ（判定起動の対象）
-
-| 種別 | スコープ | 理由 |
+| 種別 | 状況 | 備考 |
 |---|---|---|
-| 情報収集判定（技能） | △ フェーズ8（**ダイアログ起動の配線のみ**） | TN がアクトシートデータにあるため配線した。**メカニクスとしては未完**＝上の「未実装の項目」を参照（この行の旧記述「✅」は 2026-07-20 に訂正） |
-| RL 要求判定（能力・技能） | ✅ フェーズ8 | TN は要求カードに含む。socket 実装と同時 |
-| 購入判定（〈信用〉技能） | ❌ 辞典ブラウザ後 | 辞典ブラウザ（D&D 辞典ブラウザ相当）から起動。ブラウザ完成後に自然接続 |
-| 登場判定 | ❌ フェーズ14 | シーン設定に TN（エリアのセキュリティ・ランク）・使用技能が必要＝フェーズ14 の内側（旧記述「サブシーンシステムに依存」は 14/16 分離を前提にした記述で、2026-08-06 の統合により消滅。「フェーズ18」「フェーズ11 候補」も旧番号） |
+| 情報収集判定（技能） | HUD の情報項目の判定ボタン | TN はアクトシートの情報項目から。上の「判定の起動と開示」 |
+| RL 要求判定（能力・技能） | RL 要求チャットカード | TN は要求カードに含む |
+| 購入判定（〈信用〉技能） | 辞典ブラウザのアウトフィットカードの「購入」ボタン | TN は購入値。`scripts/flow/purchase-flow.mjs`（→ [Purchase_and_Modification](../Game_Rules/Purchase_and_Modification.md)「購入判定」） |
+| 登場判定 | シナリオコントロールパネルの「登場判定」ボタン | TN は現在のシーンのエリアのセキュリティ・ランクから。`scripts/flow/appearance-check.mjs`（→ [Appearance_Check](../Game_Rules/Appearance_Check.md)） |
 
 PLが目標値を手入力するフローは採用しない（Foundry VTT のデータ駆動設計に反する）。
 
-## 辞典ブラウザ（将来機能）
+## 辞典ブラウザ
 
-将来フェーズで実装予定。D&D 5e の Compendium Browser 相当機能：
-- カテゴリ別タブ切り替えで全コンペンディアムドキュメントを閲覧
-- ドロップエリアクリックでも起動
-- アイテム選択 → 決定でドロップエリアに自動インポート
-- **購入判定との接続**: アウトフィットタブで目的アイテムを選択 → 購入ボタンで `buy.value` を TN として〈信用〉技能判定を起動
+D&D 5e の Compendium Browser に相当する独立したアプリ（`scripts/app/tnx-dictionary-browser.mjs`）。辞典（コンペンディウム）サイドバータブ上部のボタンから開く。
+- タブは8種（`BROWSER_TABS`）。各タブでグループ化と検索で絞り込める
+- **購入判定との接続**: アウトフィットのカードの「購入」ボタンから、`buy.value` を TN として購入判定を起動する
 
-## 能力判定のプレイヤー側起動経路（確定 2026-06-14）
+## 能力判定のプレイヤー側起動経路
 
 - キャストシートの能力値（理性・感情・生命・外界）の数値をクリック → 判定ダイアログ起動
 - 能力値判定はRL主導が基本で自発はほぼないが、トリガーとして一応残す
 - TN はこの経路では稀なケースとして入力を許容（主流フローはRL要求カード経由）
 
-## ボーナス修正の供給元（確定 2026-06-15）
+## ボーナス修正の供給元
 
 | 修正の種類 | 供給元 |
 |---|---|
 | 技能判定ボーナス（大半） | ActiveEffect（アウトフィット提供含む） |
 | 登場判定ペナルティのみ | `outfitMod`（AE 経由でなく直接集計） |
 
-組み合わせ判定のボーナス集計は ActiveEffect Phase 完了後に実装。
-Phase 8 では基本判定メカニクス（カード選択・達成値計算・チャット投稿）を先に整備する。
-→ **フェーズ9-3 v2 の判定バフ（`check.*`/`controlCheck.*` 着地）で実装済み**（[Active_Effects.md](Active_Effects.md)）。なお組み合わせの**解決**（ベース/コンボの確定・個数制限）はフェーズ10-2 で用途設定時に確定する方式になった（判定起動時は保存済みの `baseSkillRef`/`skillRefs` を読むのみ・[Usage_System.md](Usage_System.md)）。
+技能判定のボーナスは判定バフ（`check.*`/`controlCheck.*` 着地）で実装済み（[Active_Effects.md](Active_Effects.md)）。
+組み合わせの**解決**（ベース/コンボの確定・個数制限）は用途設定時に確定する方式で、判定起動時は保存済みの `baseSkillRef`/`skillRefs` を読むのみ（[Usage_System.md](Usage_System.md)）。
 
-## usage `actions[]` DataModel（フェーズ8 実装確定 2026-06-17）
+## usage `actions[]` DataModel
 
-→ 詳細は [Usage_System.md](Usage_System.md) を参照。
+項目の一覧は [Usage_System.md](Usage_System.md)「データ構造」を正本とする。判定に関わる設計の要点:
 
-### 確定フィールド一覧
-
-```javascript
-// usage.mjs の actions[] SchemaField（確定実装）
-{
-  _id:          StringField,          // randomID() で自動付与（インデックス参照を廃止）
-  type:         StringField,          // "check"|"attack"|"declaration"|"damageBoost"|"damageReduce"|"modification"
-  name:         StringField,
-  description:  StringField,
-
-  timing: SchemaField({
-      value:       StringField,       // "blank"=自由 | "action" | "process" | "reaction" | "other" | ...
-      actionName:  StringField,
-      processName: StringField,
-      timingOther: StringField,
-  }),
-  target: StringField,                // "blank"=自由 | "self" | "single" | ...
-
-  effects: ArrayField(SchemaField({ effectId: StringField })),
-
-  baseSkillRef: SchemaField({ itemId: StringField }),  // ベース技能（check/attack）
-  skillRefs:    ArrayField(SchemaField({ itemId: StringField })),  // コンボ技能
-
-  // attack 固有
-  weaponRef: SchemaField({ itemId: StringField }),
-  damageType: StringField,            // "S" | "P" | "I"
-
-  // damageBoost / damageReduce 固有
-  formula: StringField,
-  damageCategory: StringField,        // "physical" | "mental"
-
-  // modification 固有
-  modifiableParams: ArrayField(StringField),
-}
-```
-
-### 設計根拠
-
-- `controlCheck` は用途タイプではなく独立した判定種別（timing で区別）
-- `baseSkillRef` 導入: 「判定の主体は用途である」。ベース技能を用途が明示的に保持することで用途起動の連鎖バグを構造的に防ぐ
-- `_id` 導入: インデックスによる参照を廃止し、配列操作でエントリを追加・削除しても ID が変わらない
+- `controlCheck` は用途タイプではなく独立した判定種別
+- `baseSkillRef`: 判定の主体は用途である。ベース技能を用途が明示的に持つことで、用途起動の連鎖の不具合を構造的に防ぐ
+- `_id`: インデックスでなく ID で参照するため、配列の要素を足し引きしても ID が変わらない
 - `timing.value = "blank"` / `target = "blank"` は「自由（指定なし）」の意味
-- `migrateData` で既存データに `_id` と `baseSkillRef` を自動付与
 
-## 実装詳細（フェーズ8-3/8-4 完了時点）
+## 実装詳細
 
 ### モジュール構成
 
 | ファイル | 役割 |
 |---|---|
-| `scripts/module/tnx-check-engine.mjs` | 計算ロジック（UI なし）。`getCardCheckValue`, `calcSkillCheck`, `calcControlCheck`, `getComboSuits`, `getAbilityBySuit`, `ALL_SUITS`, `SUIT_TO_ABILITY` をエクスポート |
-| `scripts/module/tnx-check-flow.mjs` | フロー管理シングルトン（`TnxCheckFlow` static class）|
-| `scripts/module/tnx-check-dialog.mjs` | `TnxCheckDialog`（ApplicationV2）— コンテキスト表示のみ |
+| `scripts/rules/tnx-check-engine.mjs` | 計算ロジック（UI なし）。`getCardCheckValue`, `calcSkillCheck`, `calcControlCheck`, `getComboSuits`, `getAbilityBySuit`, `ALL_SUITS`, `SUIT_TO_ABILITY` をエクスポート |
+| `scripts/flow/tnx-check-flow.mjs` | フロー管理シングルトン（`TnxCheckFlow` static class）|
+| `scripts/app/tnx-check-dialog.mjs` | `TnxCheckDialog`（ApplicationV2）— コンテキスト表示のみ |
 | `templates/dialog/check-dialog.hbs` | ダイアログ本体（スート表示・山札から判定ボタン）|
 | `templates/chat/check-result.hbs` | 判定結果チャットカード |
 
@@ -340,10 +284,10 @@ TnxCheckFlow.dialogClass = TnxCheckDialog
 | キャストシート 技能行クリック | `_onStartSkillCheck` → `open()` | 用途（check タイプ）を解決し、`baseSkillRef` からベース技能を決定。`skillRefs` + 親技能自動追加でコンボを構成。`bountyAvailable` は **ベース技能** の `usesBounty` で判定 |
 | キャストシート 能力値クリック | `_onStartAbilityCheck` → `open()` | `abilityCheck` 型。`validSuits` は1スートのみ |
 | キャストシート 制御値クリック | `_onStartControlCheck` → `open()` | `controlCheck` 型。`bountyAvailable: 0` 固定 |
-| アクトシート ハンマーボタン | `_onStartInfoSkillCheck` → `open()` | `game.user.character` をアクターとして使用。`validSuits: ALL_SUITS`（全スート） |
+| HUD 情報項目の判定ボタン | `startInfoGatheringCheck()`（`info-gathering.mjs`） | `game.user.character` をアクターとして使用。応じ方は指定への応答ダイアログで選ぶ |
 | RL 要求チャット「判定する」 | `TnxRlRequestApp.onDoCheck()` → `open()` | identificationKey でキャラ上の技能を解決。技能未所持なら早期 return |
 
-### `_onStartSkillCheck` のコンボ解決フロー（フェーズ8 改訂）
+### `_onStartSkillCheck` のコンボ解決フロー
 
 1. 技能行クリック → 技能アイテムの `check` タイプ用途を取得（複数なら選択ダイアログ）
 2. `selectedUsage.baseSkillRef.itemId` からベース技能を解決（空の場合は親技能 ID にフォールバック）
@@ -353,7 +297,7 @@ TnxCheckFlow.dialogClass = TnxCheckDialog
 
 ---
 
-## RL 判定要求フロー（フェーズ 8-5）
+## RL 判定要求フロー
 
 ### 概要
 
@@ -363,10 +307,11 @@ GM がシーンコントロールの「判定要求」ボタンからダイア�
 
 | ファイル | 役割 |
 |---|---|
-| `scripts/module/tnx-rl-request-app.mjs` | `TnxRlRequestApp` — ダイアログ本体・送信処理・判定実行ハンドラ |
+| `scripts/app/tnx-rl-request-app.mjs` | `TnxRlRequestApp` — ダイアログ本体・送信処理・判定実行ハンドラ |
 | `templates/app/rl-request-app.hbs` | 判定要求ダイアログ UI |
 | `templates/chat/check-request.hbs` | 判定要求チャットカード（静的 HTML）|
-| `scripts/tnx.mjs` | `getSceneControlButtons` フック・`renderChatMessage` フック |
+| `scripts/core/register-document-hooks.mjs` | `getSceneControlButtons` フック（判定要求ボタン） |
+| `scripts/tnx.mjs` | `renderChatMessageHTML` フック（表にして一括登録） |
 
 ### フロー詳細
 
@@ -378,12 +323,12 @@ GM がシーンコントロールの「判定要求」ボタンからダイア�
    - 判定種別: skillCheck / abilityCheck / controlCheck
    - 技能: 一般技能コンペンディウムの identificationKey から選択、または「その他」(自由入力 + スート手動選択)。
      プルダウンは**分類グループ(optgroup)×正規ソート順**＝シートの技能リストと同じ並び
-     (無条件取得技能→製作→芸術→操縦→社会→コネ・2026-07-19 ユーザー指示)
+     (無条件取得技能→製作→芸術→操縦→社会→コネ)
    - 能力値: abilityCheck/controlCheck 時は理性/感情/生命/外界を選択
    - 目標値: number-input-spinner + 非公開フラグ(targetValueHidden)
    - 説明文: textarea (省略可)
-   - 対象アクター: ワールドのキャストのチェックボックス(2026-07-19 ユーザー指示で
-     「接続中ユーザーの選択」から変更。接続状況・キャラクター割り当てに依存しない)
+   - 対象アクター: ワールドのキャストのチェックボックス(
+     接続状況・キャラクター割り当てに依存しない)
 
 3. 送信 → TnxRlRequestApp._onSubmit():
    - skillLabel, validSuits, targetValue, targets を組み立てる
@@ -396,16 +341,16 @@ GM がシーンコントロールの「判定要求」ボタンからダイア�
    - results[actorId] が存在する場合 → 結果を注入（ボタンを置き換え）
 
 5. PL が「判定する」クリック → TnxRlRequestApp.onDoCheck(flagData, actorId, messageId):
-   - skillCheck + identificationKey: 応答ダイアログ(_promptSkillUse)は二段階(2026-07-19 ユーザー指示)
+   - skillCheck + identificationKey: 応答ダイアログ(_promptSkillUse)は二段階
      - 第1段: 「〈指定技能〉で判定」/「代用判定」/「キャンセル」
      - 第2段(「〈指定技能〉で判定」時): **用途名のプルダウン**(_promptUsageChoice)。中身は
-       指定技能自身の用途+コンボ候補(KI-025=指定技能を参加技能に含む他アイテムの用途・
+       指定技能自身の用途+コンボ候補(指定技能を参加技能に含む他アイテムの用途・
        enumerateRequestComboCandidates・識別キー照合)の統合(buildRequestUsageChoices)で、
-       **どちらも「判定」タイプ限定**(2026-07-19 ユーザー裁定。判定タイプ内でも固定値・NPC取得・
+       **どちらも「判定」タイプ限定**(判定タイプ内でも固定値・NPC取得・
        バフ宣言フラグは要求カードに結果を返せないため除外)。**1件なら第2段を出さず自動起動**・
        0件は警告して中止。選択で _activateItemCheck へ用途 ID 直接指定
        (消費・判定ボーナス・適用効果は共通前段で解決)
-     - 代用判定(2026-07-09): 別技能+手動修正(可否・ペナルティの裁定は卓)。未所持時はこれのみ提示
+     - 代用判定: 別技能+手動修正(可否・ペナルティの裁定は卓)。未所持時はこれのみ提示
    - abilityCheck: bountyAvailable = actorBounty（全技能で報酬点使用可）
    - controlCheck: bountyAvailable = 0
    - skillCheck + その他: bountyAvailable = 0, validSuits = flagSuits → TnxCheckFlow.open を直接開く
@@ -425,7 +370,7 @@ GM がシーンコントロールの「判定要求」ボタンからダイア�
     targetValue:       number | null,
     targetValueHidden: boolean,
     description:       string,
-    targets: [{ actorId, actorName }],  // 2026-07-19: userId/userName を撤去(ボタンは所有者権限で判定)
+    targets: [{ actorId, actorName }],  // ボタンは所有者権限で判定するため userId/userName は持たない
     results: {
         [actorId]: {
             achievement: number | null,
@@ -443,7 +388,7 @@ GM がシーンコントロールの「判定要求」ボタンからダイア�
 
 - `identificationKey` が空の場合（その他）: PL の技能アイテムを検索しない。RL が指定したスートを使用。
 - `validSuits: []`（識別キーあり）の場合: `onDoCheck` 内で `getComboSuits()` により PL 自身の技能から解決する。
-- `renderChatMessage` は ChatMessage の更新ごとに再発火するため、results が追記された時点で自動的にボタン→結果に切り替わる。
+- `renderChatMessageHTML` は ChatMessage の更新ごとに再発火するため、results が追記された時点で自動的にボタン→結果に切り替わる。
 - 目標値が `null` の場合はチャットカードに「—」表示。成否判定はスキップ（達成値のみ表示）。
 
 ### number-input-spinner ダイアログ実装パターン
@@ -490,26 +435,24 @@ HUD カードホバー時に `card.preview` バッジを表示（`templates/hud/
 ## 参照
 
 - [Card_Operations.md](Card_Operations.md) — 物理的なカード移動処理
-- [Usage_System.md](Usage_System.md) — usage テンプレート・KI-002
-- [Resolved_Issues.md](../Issues/Resolved_Issues.md) — KI-002（用途編集ハンドラ）/ KI-006（ソケット）はともに解消済み
-- [Phase_7_Tasks_Detail.md](../Phases/Phase_7_Tasks_Detail.md)
+- [Usage_System.md](Usage_System.md) — usage テンプレート
 - [Check_Rules.md](../Game_Rules/Check_Rules.md) — ゲームルール正本
 - [Bounty_Points.md](../Game_Rules/Bounty_Points.md) — 報酬点・usesBounty フィールド詳細
 
-## 指定技能への応答（2026-08-25/26 ユーザー裁定・フェーズ14-9）
+## 指定技能への応答
 
-判定要求・情報収集判定・登場判定など「指定技能」を持つ判定に**どう応じるか**の決定は一段であり、選択肢は**縦積みボタンのダイアログ1回**で選び切る（多段ダイアログは設計ミスとして廃止・2026-08-25）。選択肢は**4系統**。
+判定要求・情報収集判定・登場判定など「指定技能」を持つ判定に**どう応じるか**の決定は一段であり、選択肢は**縦積みボタンのダイアログ1回**で選び切る。選択肢は**4系統**。
 
 1. **指定技能そのもの** — 所持していれば選べる。**未所持はグレーアウト＋クリック不能**で存在だけ見せる（指定の全体像は保つ）。
-2. **代用技能**（`substituteTarget`・恒常の同一性宣言） — 代用元が指定に含まれる所持技能。「どんな場面でもその技能としてふるまえる」の定義から**当然選択肢に並ぶ**（verbatim・2026-08-26）。ペナルティなしの正規選択肢。
-3. **指定充足宣言**（`designationStandIn`・2026-08-26 新設） — 「特定種別の判定で、条件を満たす指定技能として扱える」効果の構造表現（例:「あらゆる業界社会による情報収集判定として扱える」）。判定種別は**情報収集・登場の2種で開始**（enum は拡張可能）。条件は「あらゆる社会」＋社会の下位区分（国家/都市/業界/団体）。
-   - **代用技能とは別系統**（ユーザー裁定 verbatim:「代用技能は組み合わせを前提としたメカニクスですが、今回のこれは特定種別の判定限定で、しかもある種の代用技能としてふるまえる（技能の効果なので RL の許可などの逐次裁定が必要ない）」「別にその技能を指定の判定でも代用元の技能として組み合わせることが出来るわけではない。あくまでもその判定で指定された技能のうち、条件を満たすものとして扱えるというだけ」）。同一性を与えず、**組み合わせ機構からは一切参照されない**。
-4. **代用判定** — 常設の明示的選択肢。**「代用判定というのは、選んだ技能の代用として行うのではなく、指定技能の代用として行うもの」**（verbatim・2026-08-25）。代用の対象は指定の束（例: 代用（指定技能）〈社会：ストリート、企業、真教〉）であり、「未所持なら自動で代用へ落とす」旧遷移は廃止。目標値の異なる行が複数ある文脈（情報項目）では**行（目標値）ごと**に並ぶ。
+2. **代用技能**（`substituteTarget`・恒常の同一性宣言） — 代用元が指定に含まれる所持技能。「どんな場面でもその技能としてふるまえる」の定義から**当然選択肢に並ぶ**。ペナルティなしの正規選択肢。
+3. **指定充足宣言**（`designationStandIn`） — 「特定種別の判定で、条件を満たす指定技能として扱える」効果の構造表現（例:「あらゆる業界社会による情報収集判定として扱える」）。判定種別は**情報収集・登場の2種で開始**（enum は拡張可能）。条件は「あらゆる社会」＋社会の下位区分（国家/都市/業界/団体）。
+   - **代用技能とは別系統**: 代用技能は組み合わせを前提としたメカニクスだが、指定充足は特定種別の判定限定で、その判定で指定された技能のうち条件を満たすものとして扱えるだけ（技能の効果なので RL の許可などの逐次裁定は要らない）。指定の判定でも代用元の技能として組み合わせられるわけではない。同一性を与えず、**組み合わせ機構からは一切参照されない**。
+4. **代用判定** — 常設の明示的選択肢。**代用判定は、選んだ技能の代用として行うのではなく、指定技能の代用として行うもの**。代用の対象は指定の束（例: 代用（指定技能）〈社会：ストリート、企業、真教〉）であり、目標値の異なる行が複数ある文脈（情報項目）では**行（目標値）ごと**に並ぶ。
 
-- 技能を選んだ後の用途/コンボ候補の解決（KI-025・1件は自動）は従来どおり。
-- **登場判定は例外**: 「指定は候補の提示であって制限ではない（全技能選択可）」の確立裁定（2026-08-07）を持つため、ダイアログは従来の全技能プルダウン＋ゴースト選択のまま。代用技能・指定充足はシーン指定/社会・コネの**候補グループへの合流**で効かせる。
-- 実装: 選択肢の組み立ては `designation-response-logic.mjs`（純）・ダイアログと解決は `designation-response.mjs`。消費点はここ1箇所。
+- 技能を選んだ後の用途/コンボ候補の解決（1件は自動）。
+- **登場判定は例外**: 指定は候補の提示であって制限ではない（全技能を選べる）ため、ダイアログは全技能のプルダウン＋ゴースト選択を使う。代用技能・指定充足はシーン指定/社会・コネの**候補グループへの合流**で効かせる。
+- 実装: 選択肢の組み立ては `rules/designation-response.mjs`（純）・ダイアログと解決は `designation-response.mjs`。消費点はここ1箇所。
 
-### 社会技能の下位区分（2026-08-26 裁定）
+### 社会技能の下位区分
 
-指定充足の条件「業界社会」等を照合するため、**社会技能の下位区分（国家/都市/業界/団体）をデータに持つ**（`generalSkill.societyClass`・辞典側で設定・未設定=「あらゆる社会」にのみ合致）。従来の「対象が有限なため列挙で代替」（Character_Creation）は**団体社会がほぼ無限に増えうるため前提が崩れた**。あわせて固有名詞技能の**区分**（社会/製作/操縦/芸術/コネ）を明示フィールド化（`onomasticType`・読みはフィールド優先・空はプレフィックス導出=既存データ無移行）し、シートは固有名詞技能のとき**名前欄の左に区分プレフィックス（「社会：」等）を自動表示**して固有名詞部分だけを入力させる（保存形はフル名のまま）。
+指定充足の条件「業界社会」等を照合するため、**社会技能の下位区分（国家/都市/業界/団体）をデータに持つ**（`generalSkill.societyClass`・辞典側で設定・未設定=「あらゆる社会」にのみ合致）。団体社会がほぼ無限に増えうるため、対象を列挙で代替することはしない。あわせて固有名詞技能の**区分**（社会/製作/操縦/芸術/コネ）を明示フィールド化（`onomasticType`・読みはフィールド優先・空はプレフィックス導出=既存データ無移行）し、シートは固有名詞技能のとき**名前欄の左に区分プレフィックス（「社会：」等）を自動表示**して固有名詞部分だけを入力させる（保存形はフル名のまま）。

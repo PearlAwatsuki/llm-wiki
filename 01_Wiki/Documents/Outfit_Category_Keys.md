@@ -1,6 +1,6 @@
 # アウトフィット分類キー一覧
 
-2026-10-09 時点の `scripts/data/item/outfit-categories.mjs`（`OUTFIT_CATEGORIES`）に対応。大分類8種・小分類40種。保存する値は表示名ではなく、以下のキー。大文字・小文字もそのまま使用する。
+`scripts/data/item/outfit-categories.mjs`（`OUTFIT_CATEGORIES`）に対応。大分類8種・小分類40種。保存する値は表示名ではなく、以下のキー。大文字・小文字もそのまま使用する。
 
 ## 保存先と識別キーとの違い
 
@@ -73,7 +73,7 @@
 
 ## AEで指定する場合
 
-新規の分類変更は `system.outfitCategories`（分類の行操作）を使用する。主分類の指定IDは `primary`、副分類は各行の `rowId`。配列番号で指定しない。
+分類の変更は `system.outfitCategories`（分類の行操作）を使用する。主分類の指定IDは `primary`、副分類は各行の `rowId`。配列番号で指定しない。
 
 例えば主分類を射撃武器へ変更する値は次のとおり。通常の小分類から大分類 `weapon` を補完する。
 

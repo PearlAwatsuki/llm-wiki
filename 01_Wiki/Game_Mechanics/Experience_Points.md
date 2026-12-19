@@ -28,17 +28,19 @@ FEAR 系の特性: **経験点はプレイヤーに付与**され、キャスト
 - 削除: `system.history.-=${targetId}`
 - Foundry EmbeddedDocument ではなく plain object
 
-### 権威モデル (移行中)
+### 権威モデル
 
-| データ | 旧権威 | 新権威 (フェーズ2) |
-|---|---|---|
-| history | player Actor | User flag |
-| exp.total (履歴合計) | player Actor | User flag |
-| exp.spent/value (cast 側) | cast (計算結果) | cast (変更なし) |
+| データ | 権威 |
+|---|---|
+| history | User flag |
+| exp.total (履歴合計) | User flag |
+| exp.spent/value (cast 側) | cast (計算結果) |
+
+User は DataModel を持てないため、経験点・履歴は User flag に置き、キャストはそれを写す。
 
 ## 計算: updateCastExp
 
-`TokyoNovaCastSheet.updateCastExp(actor)` — static, async
+`TokyoNovaCastSheet.updateCastExp(actor)` — static, async（`scripts/actor/tnx-cast-sheet.mjs`）
 
 **呼び出し元**: createItem/deleteItem/updateItem (cast 親), updateActor (cast), 履歴変更後
 
@@ -56,7 +58,11 @@ newValue = (newTotal + 170) - (abilityExpCost + itemExpCost)
 
 更新時 `{ calcExp: false }` で再帰防止。
 
-## 同期 (フェーズ2-2 完了)
+**並行呼び出しの合流**: `updateCastExp` は同一アクターへの並行呼び出しを 1 本に合流する。実行中に来た呼び出しは「完了後にもう 1 回」へ畳む。毎回の全量再計算なので、最後の 1 回が最新を反映する。計算・書き込みは `_recalcCastExp` が行う。
+
+## 同期
+
+`scripts/core/exp-user-sync.mjs`（GM クライアントのみ実行）、純関数は `scripts/rules/exp-sync.mjs`。
 
 ### 二フック構成
 
@@ -71,59 +77,50 @@ newValue = (newTotal + 170) - (abilityExpCost + itemExpCost)
 
 ### cast ↔ User 紐付け
 
-- `cast.system.ownerUserId` — ownership の最初の非 GM User（OBSERVER 以上）を優先する。該当者がいなければ、個別に OWNER を設定された最初の GM User を記録する（2026-09-10、GM 所有キャストも同期するというユーザーの不具合報告に対応）。`default` や GM の暗黙の管理権限だけでは主体を設定しない。起動時の未記録キャストの補完も同じ選出関数を使う。
-- `cast.system.playerId` — 旧 player Actor 参照 (2-5 廃止予定)
+- `cast.system.ownerUserId` — ownership の最初の非 GM User（OBSERVER 以上）を優先する。該当者がいなければ、個別に OWNER を設定された最初の GM User を記録する（GM 所有キャストも同期の対象にするため）。`default` や GM の暗黙の管理権限だけでは主体を設定しない。起動時の未記録キャストの補完も同じ選出関数を使う（`scripts/core/cast-ownership.mjs`）。
+- `ownerUserId` が新しく記録されたときは、cast と User flag の履歴を双方向にマージして揃える（`performInitialHistorySync`）。同期を切ったとき（`syncWithOwner` が ON→OFF）は、cast と User flag から相手由来の行を除く（`performUnsyncSeparation`）。
 
 ## 履歴 UI
 
 | UI | 実装 |
 |---|---|
 | cast シート | TnxHistoryMixin + history-list.hbs |
-| レコードシート | User flag 直接編集 (ApplicationV2) |
-| player シート | TnxHistoryMixin (player 廃止で消滅予定) |
+| レコードシート | User flag 直接編集 (ApplicationV2・`scripts/app/tnx-record-sheet.mjs`) |
 
 履歴変更時: cast シート → User flag へキー変換 (`system.history.X` → `flags.TNX.history.X`)
 
-### キャストシートは自分のセッションだけ出す（2026-08-15 ユーザー指示）
+### キャストシートは自分のセッションだけ出す
 
 同期中のキャストには User flag の履歴が**丸ごと**配られる（`buildCastHistorySyncUpdate`）ため、cast の `system.history` は全キャスト分の合併になる。**キャストシートの表示はここから `castUuid === cast.uuid` の行だけに絞る**（`_prepareHistoryForDisplay` の第2引数）。データの配り方・権威モデルは変えない＝絞るのは表示だけ。
 
-- 経緯: 独自アプリ（レコードシート）が無かった頃は、同じプレイヤーのキャスト同士で履歴を共有していたため全件表示が正しかった。レコードシート＝プレイヤーの記録全体、キャストシート＝そのキャストを連れて行ったセッション、という分担になった。
+- 分担: レコードシート＝プレイヤーの記録全体、キャストシート＝そのキャストを連れて行ったセッション。
 - **紐づけ無し（`castUuid` 空）の行はどのキャストシートにも出さない**（既存データ・レコードシートで足した行）。キャストに紐づけたい行は**キャストシートの「行を追加」**から作る（自動でそのキャストを焼く）。既存行の推測による一括割り当ては行わない。
-- **同期していないキャストは絞らない**。`performUnsyncSeparation` が他キャスト由来を除いており `system.history` が元々そのキャスト固有のため、絞ると既存の自分の行まで消える。
+- **同期していないキャストは絞らない**。`performUnsyncSeparation` が他キャスト由来を除いており `system.history` がそのキャスト固有のため、絞ると既存の自分の行まで消える。
 - **総経験点は絞り込みの影響を受けない**（プレイヤー付与・キャストは消費の単位）。結果としてキャストシートには、合計が総経験点に一致しない履歴が並ぶ——これは仕様。
 
 `castUuid` を焼く場所:
 
 | 行の出どころ | castUuid |
 |---|---|
-| 経験点配布アプリ | `user.character`（cast 型のみ・2026-08-09 裁定） |
+| 経験点配布アプリ | `user.character`（cast 型のみ） |
 | キャストシートの「行を追加」 | そのキャスト |
 | レコードシートの「行を追加」 | 空（紐づけ無し） |
 | RL 自身の配布分 | 空（キャストを連れて行っていない） |
 
-記帳する日付は `awardEntryDate()`（`exp-award-logic.mjs`）＝**手元のローカル日付**。ただし **5 時より前の確定は前日**として扱う（深夜の記帳は前日から続いているアクトのもの・2026-08-15 裁定／KI-041）。
+記帳する日付は `awardEntryDate()`（`scripts/rules/exp-award.mjs`）＝**手元のローカル日付**。ただし **5 時より前の確定は前日**として扱う（深夜の記帳は前日から続いているアクトのもの）。
 
 ## 能力値の実効値（表示用）
 
-実効値は `CastDataModel.prepareDerivedData`（フェーズ9）で `system.<key>.total` / `.totalControl` に一本化。シートは `_prepareContext()`（ApplicationV2）→ `_getAbilitiesData()` で集約済みの total を読む（`getData()` は ApplicationV1 の廃止メソッド）。
+実効値は `CastDataModel.prepareDerivedData` が `system.<key>.total` / `.totalControl` に算出する。シートは `_prepareContext()`（ApplicationV2）→ `_getAbilitiesData()` でこの total を読む。
 
 ```
-total        = growth + Σ(styleValue × level) + mod + outfitMod   // effectMod 項は v2 で全廃
+total        = growth + Σ(styleValue × level) + mod + outfitMod
 totalControl = controlGrowth + Σ(styleControl × level) + controlMod + outfitControlMod
 ```
 
 値バフ（AE）は適用パス `_applyEffectBuffs` が total へ直接適用し、最後に 0clamp する（`computeAttributeFinal`、`scripts/data/helpers.mjs`）。
 
-## 既知の設計課題
-
-| ID | 内容 | 担当 |
-|---|---|---|
-| KI-008 | 一括更新時の updateCastExp 競合リスク | **解消（2026-07-19・本体 `659a2df`）** |
-
-KI-008 の是正: `updateCastExp` は同一アクターへの並行呼び出しを 1 本に合流する（実行中に来た呼び出しは「完了後にもう 1 回」へ畳む＝毎回の全量再計算なので最後の 1 回が最新を反映）。計算・書き込みロジック（`_recalcCastExp`）は不変＝EXP 同期機構の設計（権威は User flag・ドキュメント跨ぎの同期）はそのまま。ユーザー言明（2026-07-19）: 自動インポート（基本技能セットアップ）では経験点は消費されないため、当該タイミングでの値ずれは元々起こり得ない——合流は冗長書き込みの排除としての整理。詳細は [Resolved_Issues.md](../Issues/Resolved_Issues.md) の KI-008。
-
-## 所持量を超える消費は止めない（2026-08-14 ユーザー裁定・KI-040）
+## 所持量を超える消費は止めない
 
 消費は所持量（総経験点）を上限として**ブロックしない**。卓の運用では前借り・後払いが起こりうるため、システムが止める筋合いではない（可否は卓が決める、という本システムの原則に合う）。アクト限定のコネを「維持」したときにそのアクトの経験点で買う扱いになるのも、この前提で成り立つ。
 
@@ -136,11 +133,10 @@ KI-008 の是正: `updateCastExp` は同一アクターへの並行呼び出し�
 
 超過そのものはヘッダの「消費経験点 > 総経験点」で読める。専用の表示は設けない。
 
-## 没収・減算は存在しない（2026-07-20 ユーザー裁定）
+## 没収・減算は存在しない
 
-RL のペナルティとして経験点を減らす仕組みは**原作に存在しない**。**経験点はそもそも没収ができるようなデータではない**（累積の記録であり、消費可能な残高ではない）。フェーズ12 の「RL 任意付与」の検討で候補に挙げたが、ルール上の裏づけが無いため実装しない。
+RL のペナルティとして経験点を減らす仕組みは**原作に存在しない**。**経験点はそもそも没収ができるようなデータではない**（累積の記録であり、消費可能な残高ではない）。ルール上の裏づけが無いため実装しない。
 
 ## 参照
 
-- 実装: `scripts/actor/tnx-cast-sheet.mjs`, `scripts/module/exp-sync.mjs`
-- 調査: [B4_Investigation_Detail.md](../Phases/B4_Investigation_Detail.md), [Phase_2_User_Migration.md#設計過程検討記録](../Phases/Phase_2_User_Migration.md#設計過程検討記録)
+- 実装: `scripts/actor/tnx-cast-sheet.mjs`, `scripts/core/exp-user-sync.mjs`, `scripts/rules/exp-sync.mjs`, `scripts/rules/exp-award.mjs`

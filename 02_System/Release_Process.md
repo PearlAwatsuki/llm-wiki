@@ -14,13 +14,13 @@
 
 | イベント | バージョン |
 |---|---|
-| フェーズ完了 | MINOR up (例: 0.1.0 → 0.2.0) |
-| フェーズ間バグ修正 | PATCH up (例: 0.2.0 → 0.2.1) |
-| 公開 (フェーズ18) | 1.0.0 |
+| 機能追加 | MINOR up (例: 0.1.0 → 0.2.0) |
+| バグ修正のみ | PATCH up (例: 0.2.0 → 0.2.1) |
+| 公開 | 1.0.0 |
 
 ## リリースチェックリスト
 
-フェーズ完了時 (MINOR)。PATCH は 1〜5, 7 のみ。
+PATCH は 1〜5 のみ。
 
 ### 1. テスト・リント確認
 
@@ -38,7 +38,7 @@ npm run lint  # エラー 0
 
 `package.json`, `system.json` (README があれば同様)
 
-**`system.json` の `download` はバージョンを含む URL である**（フェーズ18 で記入）。Foundry の
+**`system.json` の `download` はバージョンを含む URL である**。Foundry の
 パッケージ規約では、download は「**そのマニフェストが指す版**の zip」を返さねばならない
 （"A public URL that provides a zip archive of the module for the manifest version which points to it"）。
 したがって版を上げるコミットでは `version` と一緒に `download` の `vX.Y.Z` も書き換える。
@@ -58,7 +58,6 @@ npm run lint  # エラー 0
 「MIME type ('text/html') is not a supported stylesheet MIME type」などのエラーになる。
 
 **この種の変更を行ったら、その場でユーザーに「Foundry サーバーの再起動が要る」と伝えること。**
-（2026-09-07 に CSS 分割で実際に起こし、事前告知が無かったため事故に見えた）
 
 ### 4. コミット
 
@@ -76,40 +75,14 @@ git push origin main --tags
 ### 6. GitHub Releases (MINOR 以上)
 
 - タグ `vX.Y.Z`
-- タイトル: `vX.Y.Z - <フェーズ名>`
+- タイトル: `vX.Y.Z - <主な変更>`
 - 本文: CHANGELOG 該当部分
 
-### 7. wiki 更新（フェーズ記録の閉め）
+### 7. wiki 更新
 
-- [Roadmap.md](Roadmap.md) の進行状況マーク更新（完了フェーズ ✅・次フェーズ ▶）
-- 現フェーズの Phases 詳細ページを完了状態に更新
-- [Completed_Phases.md](../01_Wiki/Phases/Completed_Phases.md) に完了フェーズの概要を追加
-- Audit_and_Review / Design_Review_Entries / Issues の全エントリ通読・最新化
-- 本ファイルの「完了済みリリース」表を更新
-
-## 完了済みリリース
-
-| バージョン | フェーズ | 日付 |
-|---|---|---|
-| v0.1.0 | フェーズA | — |
-| v0.2.0 | フェーズB | 2026-05-24 |
-| v0.3.0 / v0.3.1 | フェーズ1・2 | 2026-06-05 |
-| v0.4.0 | フェーズ3 | 2026-06-07 |
-| v0.5.0 | フェーズ4 | 2026-06-08 |
-| v0.6.0 | フェーズ5 | 2026-06-12 |
-| v0.7.0 | フェーズ6 | 2026-06-14 |
-| v0.8.0 | フェーズ7・8（判定システム） | 2026-06-20 |
-| v0.9.0 | フェーズ9（ActiveEffect / 派生値計算パイプライン） | 2026-06-24 |
-| v0.10.0 | フェーズ10（既存シート関連のやり残し総仕上げ） | 2026-07-02 |
-| v0.11.0 | フェーズ11（guest / troop / extra シート＋トループ級・NPC取得用途） | 2026-07-08 |
-| v0.12.0 | フェーズ12（攻撃判定 + ダメージ算出 + FS判定基幹） | 2026-07-21 |
-| v0.13.0 | フェーズ13（カット進行＝戦闘トラッカー） | 2026-08-06 |
-| v0.14.0 | フェーズ14（セッション進行＝アクト/シーン・登場判定・情報収集判定） | 2026-08-27 |
-| v0.15.0 | フェーズ15（時間・使用回数管理＝境界イベントの適用本体） | 2026-08-30 |
-| v0.16.0 | フェーズ16（辞典ブラウザ＋購入・改造判定UI） | 2026-09-01 |
-| v0.17.0 | フェーズ17（神業） | 2026-09-06 |
+- [Roadmap.md](Roadmap.md) の「現在地」「次に控える作業」を更新
 
 ## 関連
 
 - [Roadmap.md](Roadmap.md)
-- [Phase_Operations.md](Phase_Operations.md)
+- [CHANGELOG.md](../../CHANGELOG.md)（リリースの履歴）

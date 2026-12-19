@@ -1,6 +1,6 @@
 # Formula 参照キーリファレンス
 
-2026-09-27の作業ツリーの `buildFormulaData` に対応。Formulaは「値を読む式」で、参照には `@` を付ける。AEの変更先は [Active_Effects.md](Active_Effects.md) を参照。
+`buildFormulaData`（`scripts/rules/tnx-formula.mjs`）が供給する参照の一覧。Formulaは「値を読む式」で、参照には `@` を付ける。AEの変更先は [Active_Effects.md](Active_Effects.md) を参照。
 
 ## 公開名前空間
 
@@ -17,7 +17,7 @@
 
 `<key>` は `system.identificationKey`。名前・Document IDではない。一意な識別キーを使い、例の `weapon_key` 等は実際のキーに置き換える。FormulaではAEの前方一致 `*` を使わない。
 
-新しい短縮形 `@item` はアウトフィット用。技能自身のレベルは `@skill.<key>.level` で参照する。識別キーがない技能の旧相対参照 `@item.self.system.levelTotal` は互換経路として残るが、`@item.level` への単純置換はできない。
+短縮形 `@item` はアウトフィット用。技能自身のレベルは `@skill.<key>.level` で参照する。識別キーがない技能の旧相対参照 `@item.self.system.levelTotal` は互換経路として残るが、`@item.level` への単純置換はできない。
 
 ## 能力値・技能
 
@@ -25,14 +25,14 @@
 
 | 参照キー | 意味 |
 |---|---|
-| `@abilities.<能力>.value` | 能力値の実効値（旧total） |
-| `@abilities.<能力>.base` | 能力値の素値（旧value） |
-| `@abilities.<能力>.control` | 制御値の実効値（旧totalControl） |
+| `@abilities.<能力>.value` | 能力値の実効値 |
+| `@abilities.<能力>.base` | 能力値の素値 |
+| `@abilities.<能力>.control` | 制御値の実効値 |
 | `@skill.<key>.level` | 技能の実効レベル（levelTotal、未生成ならlevel） |
 | `@skill.<key>.base` | 技能の素のレベル（level） |
 | `@skill.<key>.uses.maxTotal` / `.spent` | 使用回数の実効最大値／消費済み回数（対応する技能のみ） |
 | `@skill.<key>.suits.spade` / `.spadeTotal` | スートの素値／生成済みの実効値（heart、diamond、clubも同様） |
-| `@style.<key>.level` | スタイルレベル（［SL］・2026-12-12）。技能と同じく Item の保存構造（`@item.<key>.system.level`）は使わない。旧形は取り込み時の移行で `@style` へ変換する |
+| `@style.<key>.level` | スタイルレベル（［SL］）。技能と同じく Item の保存構造（`@item.<key>.system.level`）は使わない。旧形は取り込み時の移行で `@style` へ変換する |
 
 その他のsystemフィールドも供給するが、すべてが実効値に置換されるわけではない。AE変更先 `system.abilities.life.value` とFormula `@abilities.life.value` の対応も、保存スキーマのパスが同じという意味ではない。
 
@@ -58,7 +58,7 @@
 
 短縮時に組み替えるのは `attack`・`guard`・`defence`・`slot`。その他は元のsystemの形を引き継ぐ。たとえば `.hack.value` は素値で、実効値は `.hack.total`。`uses.max` は式文字列を含み得るため、数値参照には `uses.maxTotal` を使う。
 
-## アウトフィットタブで選んだ武器・準備しているヴィークル（2026-12-13）
+## アウトフィットタブで選んだ武器・準備しているヴィークル
 
 | 参照キー | 意味 |
 |---|---|
@@ -66,7 +66,7 @@
 | `@weapon-parry.*` | アウトフィットタブの「パリーで使用」の武器。扱いは `@weapon` と同じ |
 | `@vehicle.*` | 準備しているヴィークル。形は `@outfit.<key>` と同じ。準備していなければ `@vehicle.defence.S/P/I` は0 |
 
-装備している武器・ヴィークルの値を使う技能の値を辞典に初期値として入れるため（〈堅牢なる盾〉「準備している武器ひとつの受け値」・〈アイアンジャック〉「操縦するヴィークルの防御力」）。本体 `9120db7`（@vehicle）・`7c45102`（@weapon / @weapon-parry）。辞典の例: 〈羅刹刃〉`@weapon.attack.value`、〈パリングショット〉`@weapon-parry.attack.value - @weapon-parry.guard.value`。
+装備している武器・ヴィークルの値を使う技能の値を、辞典に初期値として入れるための参照（〈堅牢なる盾〉「準備している武器ひとつの受け値」・〈アイアンジャック〉「操縦するヴィークルの防御力」）。辞典の例: 〈羅刹刃〉`@weapon.attack.value`、〈パリングショット〉`@weapon-parry.attack.value - @weapon-parry.guard.value`。
 
 用途の式の `@item` は用途を持つアウトフィット、AEの値では評価に渡される保持元アウトフィット。付与・移設で保持元が変わる場合、元アイテムを読み続けたい式は一意な `@outfit.<key>` で指定する。
 
@@ -79,7 +79,7 @@
 | `@diff` | 差分値 | 判定確定後 |
 | `@consumed.<行番号>` | 用途の消費行（配列番号、0から）で解決前に実際に消費した点数。消費しなかった行は0。使用武器ごとに開いた行は合計 | 判定の実行時から（判定ボーナス・結果・ダメージ式・効果） |
 
-用途の消費行の消費数だけで使える `@any` は、用途を使うときに入力する任意の点数（2026-12-13）。例: `min(@any, 6)` に 9 を入れると 6 を消費する。
+用途の消費行の消費数だけで使える `@any` は、用途を使うときに入力する任意の点数。例: `min(@any, 6)` に 9 を入れると 6 を消費する。
 
 この3つは判定結果が渡されるときに供給される。結果が渡されても未確定の項目は0になるため、0が存在しても、その場面で結果を参照できるという意味ではない。恒常AE・使用回数の式に確定後の値を使わない。判定ボーナスでは達成値・差分値は未確定。
 
