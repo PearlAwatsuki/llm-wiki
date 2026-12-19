@@ -81,6 +81,7 @@
 | ファイル | 内容 |
 |---|---|
 | [Active_Issues.md](Issues/Active_Issues.md) | 未解消の既知課題 |
+| [Unexpressible_Dictionary_Effects.md](Issues/Unexpressible_Dictionary_Effects.md) | 辞典の効果のうち、今の仕組みで表せないもの |
 
 ## 関連
 
