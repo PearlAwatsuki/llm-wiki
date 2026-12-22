@@ -35,7 +35,8 @@ AEの変更キーは変更先を指定し、値に書くFormulaは参照元を�
 | `system.guard.parry` | 自分がパリーしたときの受け値への加算。パリーが成立したとき（ファンブル・スート不一致でないとき）だけ、受け値の内訳に効果名で加わる。式は判定の結果（`@achievement` など）を参照できる。武器の受け値そのものを変える `system.guard.value` とは別 |
 | `system.condition.dealt.<種別>` / `system.condition.taken.<種別>` | 与える／受けるBSの強度への加算。用途の適用効果で状態を付けるとき、使用者の dealt と付与先の taken を強度に足す。結果は0未満にしない。ダウングレード・アップグレードは足した後の強度に効く（PPスキン＝最低1）。受ける邪毒の強度を下げる効果（スカベンジャーコート・PPスキン）もこのキーで書く（`system.condition.<種別>.modifier` は数値の修正を持つBSだけ）。強度の欄がある種別だけ。数字をカードで決める前の［衰弱］には足さない。RL が任意に付ける効果には足さない |
 | `system.condition.<種別>.modifier` | 自分が受けているBSによる修正を変える。値はルール文の修正の値（マイナスで書く）。上書き＝その修正に変更（INSコーヒープレミアム: 酩酊（小）を -1・酩酊（大）を -3）、加算＝修正に足す（UDOコーヒー: 衰弱に +1）。修正はプラスにならない（最大0）。数値の修正を持つBS（酩酊・衰弱）と、狼狽のメジャーアクションへの修正（ラミアロウアー: 0 に変更）が対象。値は数字だけ |
-| `system.bodySlot.<部位キー>.capacity` | 身体部位の容量 |
+| `system.bodySlot.<部位キー>.capacity` | 身体部位の容量（手乃目＝`eye-part` ＋1、ハンドレッグ＝`one-hand` ＋1 と `shoes` を上書き 0、マッスルデュオ＝`muscle` ＋2。増えた分はキャラクターの `partSlotsEffective`・`partSlotDeltas` に出る） |
+| `system.category.ianus.slot.surface.capacity[prepared==1]` | IANUS の表層意識のスロットの数（相貌＝＋2、AEM＝＋1）。分類で IANUS を指し、準備している IANUS に写す |
 | `system.baseAttack.damageType` | 生身のダメージ種別（S/P/I/X） |
 | `system.handMaxSizeMod` | 手札上限修正（ネイティブ適用の例外） |
 | `system.skill.<key>.level` | 一般技能・スタイル技能の実効レベル |
@@ -190,6 +191,8 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 
 アイテムの制御値修正・CS 修正・危険値を変えた結果は、キャラクターの制御値修正・CS・危険値の合計にも入る（合計は効果を当てたあとで数え直す。`_settleOutfitAggregates`）。効果を持つアウトフィットを準備していない（準備の要らないものを除く）ときは、値を変えない。付与AEは準備の有無を見ない（付与AEは「準備先に適用」などの設定で写す）。辞典の古いデータで、式に `@outfit.<識別キー>.isPreparedEffective` を書いて準備を見ているもの（アヘッド・ブラックバンク・ジャイロボックス など）は、同じ結果になる。実装: `normalEffectSourceIsAvailable`（`scripts/data/item/helpers.mjs`）
 
+**アイテムを準備しているとき、スタイル技能の修正を増やすもの**: 「〈咆哮〉のダメージに＋2」（ブラストハウリング）のように、アイテムが特定のスタイル技能の判定修正・ダメージ修正を増やすものは、効果では書かず、その技能の欄（`checkBonusSelf`・`damageBonusSelf`、付ける効果の値の式）に `+ N * @outfit.<アイテムの識別キー>.isPreparedEffective` を足して書く（〈咆哮〉＝`@card + 2 * @outfit.blast_howling.isPreparedEffective`）。技能の修正の欄に、ほかのアイテムの効果から足すキーが無いため。同じ書き方の前例: ラバーラバー・鎧皮・キラーフェイス。F の振り分けで、武身（〈ウェポンフォロー〉）・指導者のタクト（〈陣頭指揮〉）・チアーマイク（〈声援〉）・エクスバーナー（〈ロケットスタート〉）・勘定方（〈ターボブースト〉）も入れた
+
 **値を変える先のアイテムの条件**: このキーの角括弧には、値を変える先のアイテムの条件を書ける。当てはまれば 1、当てはまらなければ 0 として比べる。条件はキーと一緒に変える先のアイテムに写り、そのアイテムの値で毎回見る。
 - `prepared`: 準備している（準備の要らないものも当たる）。`carried`: 携帯している
 - `melee`・`ranged`: 白兵武器・射撃武器（アイテムの「白兵武器」「射撃武器」の欄）
@@ -275,7 +278,7 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 キャラクターの防御力（`system.characterDefence.<S|P|I>`）に攻撃の条件（`weapon.*`・`combined.*` など）を書くと、シートの防御力には入れず、ダメージを受けるときにその攻撃が条件に合えば足す（バーチャルアーマー＝電制のある武器による攻撃に対してだけ `system.characterDefence.S[weapon.hack==1]` ほか＋2）。実装: `gatherContextCharacterDefence`（`scripts/data/item/helpers.mjs`）・`characterDefenceAgainst`（`scripts/flow/damage-flow.mjs`）。
 
 **技能の効果の設定**（効果の設定シートの欄。アイテムの効果に出る）:
-- この条件のとき、この技能・武器を使えない（`flags.unusableWhen`）: キーの角括弧の中と同じ書き方で、キャラクターの状態の条件を書く。当てはまる間は、その効果を持つ技能を判定にも宣言にも使えず、組み合わせにも足せない。武器の効果に書くと、その武器を攻撃・パリーに使う判定を始められない（タイガーハウル＝「部位：片腕」のサイバーウェアを準備していない限り使用できない `self.prepared.cat.cyberware.part.one-arm==0`、SP21X＝ウェットは使用不可 `self.wet==1`。`weaponUseBlockNames`）。シートの技能の行は灰色になるが押せて、押すと使えない理由を警告のダイアログ（「使用できません」）で知らせる。黙って使えなくはしない（〈八卦〉＝“ウェット”のみ使用できる `self.wet==0`、〈信念の剣〉＝バッドステータスを受けている間は使えない `bs.self>=1`、〈ヘヴィファイト〉など＝ヴィークルを準備している間のみ使用できる `self.prepared.cat.vehicle==0`）。実装: `gatherConditionalUseBlocks`。止めるのは `activateItemCheck`（用途を選ぶ前と、組み合わせが決まったあと）と `TnxCheckFlow` の判定の起動・技能の追加・カードを出すとき。ダイアログは `TnxCheckFlow.noticeBlocked`
+- この条件のとき、この技能・武器を使えない（`flags.unusableWhen`）: キーの角括弧の中と同じ書き方で、キャラクターの状態の条件を書く。当てはまる間は、その効果を持つ技能を判定にも宣言にも使えず、組み合わせにも足せない。武器の効果に書くと、その武器を攻撃・パリーに使う判定を始められない（タイガーハウル＝「部位：片腕」のサイバーウェアを準備していない限り使用できない `self.prepared.cat.cyberware.part.one-arm==0`、SP21X＝ウェットは使用不可 `self.wet==1`。`weaponUseBlockNames`）。アウトフィットの効果に書くと、そのアウトフィットの用途を使えない（妖精の手袋＝ウェットのみ使用可能 `self.wet==0`、出前＝カット進行中は使えない `cut.active==1`。`activateItemCheck` が `weaponUseBlockNames` で止める）。シートの技能の行は灰色になるが押せて、押すと使えない理由を警告のダイアログ（「使用できません」）で知らせる。黙って使えなくはしない（〈八卦〉＝“ウェット”のみ使用できる `self.wet==0`、〈信念の剣〉＝バッドステータスを受けている間は使えない `bs.self>=1`、〈ヘヴィファイト〉など＝ヴィークルを準備している間のみ使用できる `self.prepared.cat.vehicle==0`）。実装: `gatherConditionalUseBlocks`。止めるのは `activateItemCheck`（用途を選ぶ前と、組み合わせが決まったあと）と `TnxCheckFlow` の判定の起動・技能の追加・カードを出すとき。ダイアログは `TnxCheckFlow.noticeBlocked`
 - バッドステータスとして数える（`flags.countsAsBadStatus`）: 受けている間、受けているバッドステータスの数（条件 `bs.self`）に足す。重ねて受けていれば重ねた数だけ数える（破砕剣）。実装: `countEffectBadStatuses`（`scripts/rules/conditions.mjs`）
 
 **用途で付ける効果の設定**（効果の設定シートの欄）:
