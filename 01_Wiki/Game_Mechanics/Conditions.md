@@ -68,7 +68,7 @@ status id（`CONFIG.statusEffects`）が condition の一意性を担い、`cond
 ### ③ 計算型 — kind＋強度をコードが算出（`computeJammingPenalty`）
 電子妨害n。**準備中(`isPrepared`)**のアウトフィットを `category∈{武器・アーマーギア・サイバーウェア・トロン・サイコアプリ}` かつ電制(hack)≤`magnitude` で数え（上限10）、全（上方）判定にマイナス。
 - **−10**: 電制≤n の **全身義体(`fullCyborg`)・ヴィークル**を準備、または該当**タップ(`tap`)で `isGhost` 登場中**。
-- **ウェット**（準備中アウトフィットに**ウェットの識別キー** `WET_IDENT_KEY` あり）かつ該当1個以上 → **−1**。ウェットは専用フィールドでなく **「ウェット」アウトフィットを識別キーで検出**（新フィールド不要）。実キーは **`background_wet`**。
+- **ウェット**（準備中アウトフィットに**ウェットの識別キー** `WET_IDENT_KEY` あり）かつ該当1個以上 → **−1**。ウェットは専用フィールドでなく **「ウェット」アウトフィットを識別キーで検出**（新フィールド不要）。実キーは **`wet`**（辞典の値）。以前の `background_wet` もウェットとして扱う。
 - 強度違いは最大 n（非重複）。
 
 ### ④ 継続ダメージ型 — kind＋強度
@@ -154,7 +154,7 @@ status id（`CONFIG.statusEffects`）が condition の一意性を担い、`cond
 
 ## 特殊タグ［支配］（dominated）
 
-- **支配されたキャラクターは RL 操作になる**＝自動化せずに運用できる範囲。タグは type なしのマーカー（行動ブロック・ロスト処理なし・戦闘不能グループ・非重複）。
+- **支配されたキャラクターは RL 操作になる**。タグは type なしのマーカー（行動ブロック・ロスト処理なし・戦闘不能グループ・非重複）。
 - 付与＝**ダメージタグ改変 AE**（対象側・inflicts カスケードで評価・`applyDamageTagMods` 純関数）: `damage.replaceTag.<元タグ>`（置換・例 昏睡/精神崩壊→支配）／`damage.addTag.<元タグ>`（追加・例 抹殺に支配）。負傷由来の付与のみ対象（手動付与の状態には効かない）。
 - 解除: 上書き由来＝［昏睡］と同じ（治療目標値 20・`replacedFrom` が根拠・treatment-flow が参照）。追加由来＝追加元チャートの治療/無効化で同時解除（woundSource 紐づき・目標値には関与しない）。
 - 適用効果はダメージ適用と**同時に自動付与**される（押し順の順序依存なし）。
@@ -206,7 +206,7 @@ BS・戦闘不能・負傷を除去する回復・治療系スタイル技能の
 | 信頼喪失 soc-8 | — | 〈コネ〉選択 | — | 次シーン（休眠） |
 
 - **「使用」＝判定**（組み合わせ参加技能も含む）。②は判定に参加する技能（ベース＋組み合わせ）の識別キーで照合。
-- **使用不可は判定起動時にブロック**（警告を出して判定を開かない。重圧が「カードを消費できず完全ブロック」なのに合わせた完全ブロック）。照合は `gatherSkillUseWarnings`（重圧の能力値ブロック `getCheckBlock` とは別関数だが、起動ブロックの体裁は共通）。
+- **使用不可は判定起動時にブロック**（警告のダイアログを出して判定を開かない。宣言の技能も同じく止める。重圧が「カードを消費できず完全ブロック」なのに合わせた完全ブロック）。照合は `gatherSkillUseWarnings`（重圧の能力値ブロック `getCheckBlock` とは別関数だが、起動ブロックの体裁は共通）。
 - **技能の識別は識別キー**で行う（名前照合しない）。固定（知覚/信用）は def にキーをハードコード（判定ロジックの構造的最小限＝§4.1 許容）、選択（社会/コネ）は付与時にユーザーが選び `targetSkill`（識別キー）に確定。
 
 ### データ構造
@@ -217,7 +217,7 @@ BS・戦闘不能・負傷を除去する回復・治療系スタイル技能の
 ### 消費点（既存注入点を流用）
 
 - ① `gatherConditionCheckSources`（達成値 −value・上方判定のみ・酩酊と同経路＝チャート内訳に自動表示）。ctx に参加技能識別キー `skillKeys`（`ctx.skillIds`→`identificationKey`）を渡す。
-- ② `TnxCheckFlow.open` の `_activationBlockReason` が `gatherSkillUseWarnings` を参照し、該当すれば**警告＋起動中止（判定を開かない）**。
+- ② `TnxCheckFlow.open` の `_activationBlockReason` が `gatherSkillUseWarnings` を参照し、該当すれば**警告のダイアログ＋起動中止（判定を開かない）**。
 - ③ `hasBountyBlock`（`_onStartSkillCheck` の `bountyAvailable` を 0 に落とす＝消費ダイアログ自体をスキップ）。
 - いずれも `active` かつ `!pendingScene`（休眠除外）。`effectIgnored`（無視ゲート）は入力側 `getEffectiveConditions` 経由で既に除外。
 
@@ -225,17 +225,19 @@ BS・戦闘不能・負傷を除去する回復・治療系スタイル技能の
 
 重圧（対象能力値の上方判定不可）は、カードプレイ時（`_execute` の `getCheckBlock`）だけでなく**能力値判定の起動時にもブロックする**:
 
-- **能力値判定**は起動時にブロック。`_activationBlockReason` が `type==="abilityCheck"` かつ対象能力値が重圧なら起動中止。さらにシートで**対象能力値をグレーアウト＋クリック不能**（下記の共通ユーティリティ `applyTriggerDisable`）。制御判定トリガーは残す（重圧は制御可）。
+- **能力値判定**は起動時にブロック。`_activationBlockReason` が `type==="abilityCheck"` かつ対象能力値が重圧なら起動中止。さらにシートで**対象能力値をグレーアウト**し、押すと理由を警告のダイアログで知らせる（下記の共通ユーティリティ `applyTriggerDisable`）。制御判定トリガーは残す（重圧は制御可）。
 - **技能判定**の重圧は、使うスート＝能力値が**カードで決まる**ためカードプレイ時（`_execute`）でブロック（起動時には確定できない）。
 - **山札からの判定**。能力値や参加技能から禁止を確定できればドロー前に止める。技能判定のスートは通常どおり引いてから、必要な宣言・スート変更を反映して照合する。重圧で拒否された実カードは元の山札の位置へ戻り、判定はカード選択待ちに戻る。公開済みの札の情報は残る。
 
 ### 使用不可トリガーのグレーアウト（共通ユーティリティ）
 
-「判定トリガーをグレーアウト＋クリック不能にする」機能を再利用可能な単体関数 `applyTriggerDisable(root, selector, evaluate)`（`scripts/ui/ui-trigger-disable.mjs`・テスト付き）に分離。`_onRender` から呼び、`evaluate` が無効化理由を返した要素に共通クラス `.tnx-trigger-disabled`（淡色・not-allowed）を付け、`check-trigger`・`data-action` を外してクリック不能にする（tooltip に理由）。
+「判定トリガーをグレーアウトする」機能を再利用可能な単体関数 `applyTriggerDisable(root, selector, evaluate, { keepAction })`（`scripts/ui/ui-trigger-disable.mjs`・テスト付き）に分離。`_onRender` から呼び、`evaluate` が無効化理由を返した要素に共通クラス `.tnx-trigger-disabled`（淡色・not-allowed）を付け、`check-trigger` を外す（tooltip に理由）。
+
+**黙って使えなくしない**: 技能と能力値の判定トリガーは `keepAction: true` で `data-action` を残し、押せるままにする。押すと起動の照合で止まり、理由を警告のダイアログ（「使用できません」・`TnxCheckFlow.noticeBlocked`）で知らせる。判定の起動・判定ダイアログでの技能の追加・カードを出すときの止め方も、通知ではなくこのダイアログ。`keepAction` を付けない呼び出し（`data-action` を外してクリック不能にする）は、技能・アイテムを使う場面以外だけ（辞典の購入ボタン、使い方の設定画面で破壊できる分類の行が残り1つのときの削除）。
 
 - **技能の使用不可**（造反/人脈消失/口座凍結 等の負傷）: `startSkillCheck` トリガーを、その技能の識別キーが `gatherSkillUseWarnings` に該当すればグレーアウト。複数テンプレート（tab-abilities×2・extra-sheet・tab-combat×3）に散在する技能トリガーを、レンダー後に一括処理（テンプレート個別条件を持たない）。
 - **重圧の能力値**: `startAbilityCheck` トリガーを `getCheckBlock` でグレーアウト（能力値と技能で同じ関数を共有＝「能力値と同様」の見た目に統一）。
-- 機能ブロックは別途 `_activationBlockReason`（open）で担保（グレーアウトは視覚的予告・二重の安全網）。
+- 機能ブロックは `activateItemCheck`（用途を選ぶ前と、組み合わせが決まったあと。宣言もここで止まる）と `_activationBlockReason`（open）で担保（グレーアウトは視覚的予告）。
 
 ### 判定修正のマイナス表記
 

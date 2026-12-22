@@ -93,8 +93,20 @@
 | `@target.style.<key>` | 対象が指定スタイルを持てば1、なければ0 |
 | `@target.works.<key>` | 対象が指定組織のワークスを持てば1、なければ0 |
 | `@target.isWet` | 対象がウェットなら1、そうでなければ0 |
+| `@target.damage.<系統>` | 対象が受けているダメージ（`physical`・`mental`・`social`）。エグゼキューター＝`min(floor(@target.damage.social / 2), 10)` |
 
 対象を渡す呼出側でのみ利用できる。`@target.skill` / `@target.outfit` を一括公開する処理はない。対象条件による修正行の有効／無効も用途側で設定できる。
+
+## 数える参照
+
+| 参照キー | 意味 |
+|---|---|
+| `@prepared.<絞り込み>` | 準備しているアウトフィットのうち、絞り込みに合うものの数（連慶＝`min(@prepared.key.linked_blessing - 1, 3)`、ジョイントシールド＝`@prepared.key.joint_shield`） |
+| `@skills.<絞り込み>` | 取得している技能のうち、絞り込み（`key`・`style`）に合うものの数（〈信念の剣〉＝`min(@skills.style.fate + 3, @skill.sword_of_conviction.level * 5)`） |
+| `@partSlot.<部位キー>` | キャラクターの部位の数（効果込み。〈アタックアーム〉＝`@partSlot.one-arm`） |
+| `@cut.others.prepared.<絞り込み>` | カット進行に参加する、自分以外のキャラクターのうち、絞り込みに合うアイテムを準備している人数（護部＝`@cut.others.prepared.key.guardian_unit + 1`） |
+
+絞り込みと、条件の `self.prepared.*` などとの対応は [Active_Effects.md](Active_Effects.md) の「数える条件と式」。どの式でも使える（効果の値・判定の修正・ダメージの修正・使用回数）。式の @ 参照には `|` を書けないので、分類のどれかを数えるときは数を足す（勝負眼＝`@prepared.cat.fashion + @prepared.cat.cosmetic`）。読めない絞り込みは 0。
 
 ## その他のActor参照
 
