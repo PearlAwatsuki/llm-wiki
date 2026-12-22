@@ -33,7 +33,7 @@ AEの変更キーは変更先を指定し、値に書くFormulaは参照元を�
 | `system.controlAgainst.physical` / `.mental` / `.social` | 攻撃を受けるときの自分の制御値への修正。その系統の攻撃の対象になったとき、リアクションしない（制御値で受ける）ときと対決欄の無い攻撃で目標値になる制御値に足す（攻撃する側の `system.opposingControl` と合わせて、最低0）。攻撃の対象の行を作るときに、攻撃される側の効果から集める。判定・攻撃の条件は見ない。キャラクターの状態の条件は書ける（護部＝`system.controlAgainst.physical` に `@cut.others.prepared.key.guardian_unit + 1`）。実装: `gatherControlAgainstSources`・`targetControlValue`（`scripts/flow/attack-flow.mjs`） |
 | `system.opposingControl` | 攻撃の目標値になる対象の制御値への修正。攻撃の判定のときに攻撃する側の効果から集め（この判定・この攻撃についての条件を書ける）、攻撃の記録（`opposingMods.control`）に載せる。リアクションしない対象の命中は、制御値にこの修正を足した値（最低0）と比べる。対象の制御値そのものは変えない（ヴォーパル＝`system.opposingControl[weapon.self==1;combined.stealth==1]` に −10） |
 | `system.guard.parry` | 自分がパリーしたときの受け値への加算。パリーが成立したとき（ファンブル・スート不一致でないとき）だけ、受け値の内訳に効果名で加わる。式は判定の結果（`@achievement` など）を参照できる。武器の受け値そのものを変える `system.guard.value` とは別 |
-| `system.condition.dealt.<種別>` / `system.condition.taken.<種別>` | 与える／受けるBSの強度への加算。用途の適用効果で状態を付けるとき、使用者の dealt と付与先の taken を強度に足す。結果は0未満にしない。強度の欄がある種別だけ。数字をカードで決める前の［衰弱］には足さない。RL が任意に付ける効果には足さない |
+| `system.condition.dealt.<種別>` / `system.condition.taken.<種別>` | 与える／受けるBSの強度への加算。用途の適用効果で状態を付けるとき、使用者の dealt と付与先の taken を強度に足す。結果は0未満にしない。ダウングレード・アップグレードは足した後の強度に効く（PPスキン＝最低1）。受ける邪毒の強度を下げる効果（スカベンジャーコート・PPスキン）もこのキーで書く（`system.condition.<種別>.modifier` は数値の修正を持つBSだけ）。強度の欄がある種別だけ。数字をカードで決める前の［衰弱］には足さない。RL が任意に付ける効果には足さない |
 | `system.condition.<種別>.modifier` | 自分が受けているBSによる修正を変える。値はルール文の修正の値（マイナスで書く）。上書き＝その修正に変更（INSコーヒープレミアム: 酩酊（小）を -1・酩酊（大）を -3）、加算＝修正に足す（UDOコーヒー: 衰弱に +1）。修正はプラスにならない（最大0）。数値の修正を持つBS（酩酊・衰弱）と、狼狽のメジャーアクションへの修正（ラミアロウアー: 0 に変更）が対象。値は数字だけ |
 | `system.bodySlot.<部位キー>.capacity` | 身体部位の容量 |
 | `system.baseAttack.damageType` | 生身のダメージ種別（S/P/I/X） |
@@ -185,15 +185,17 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 
 「携帯しているアウトフィットの電制に＋2」（サイバーコート）のように、同じキャラクターが持つほかのアイテムの値を、分類で指して変える効果は、キー `system.category.<分類キー>.<属性>` で書く。属性は「付与AE：数値・特性」の表の `system.` より後（`hack`・`FAValue`・`appearancePenalty`・`defence.S` など）。分類キーには、アウトフィットの分類キー（主分類・副分類のどちらでも当たる）のほか、次の名前を使える。
 - `outfit`: すべてのアウトフィット（サイバーコート＝`system.category.outfit.hack[carried==1;hack>=0]` に＋2）
+- `vehicle`: ヴィークル。車両オプション（モバイルホールドなど、ヴィークルに付けるもの）も分類 `vehicle` を持つので、「準備しているヴィークルの制＋1（最大0）」のようにヴィークル本体だけを指すときは `cat.vehicleOption==0` を足す（メンテナンスピット・戦場の機士・ブルーゲイル・ジャイロボックス・ライドギャザー）。足さないと、制が＋のオプションまで 0 に下がる
 - `generalSkill`・`styleSkill`: 一般技能・スタイル技能
 
-効果を持つアウトフィットを準備していない（準備の要らないものを除く）ときは、値を変えない。付与AEは準備の有無を見ない（付与AEは「準備先に適用」などの設定で写す）。辞典の古いデータで、式に `@outfit.<識別キー>.isPreparedEffective` を書いて準備を見ているもの（アヘッド・ブラックバンク・ジャイロボックス など）は、同じ結果になる。実装: `normalEffectSourceIsAvailable`（`scripts/data/item/helpers.mjs`）
+アイテムの制御値修正・CS 修正・危険値を変えた結果は、キャラクターの制御値修正・CS・危険値の合計にも入る（合計は効果を当てたあとで数え直す。`_settleOutfitAggregates`）。効果を持つアウトフィットを準備していない（準備の要らないものを除く）ときは、値を変えない。付与AEは準備の有無を見ない（付与AEは「準備先に適用」などの設定で写す）。辞典の古いデータで、式に `@outfit.<識別キー>.isPreparedEffective` を書いて準備を見ているもの（アヘッド・ブラックバンク・ジャイロボックス など）は、同じ結果になる。実装: `normalEffectSourceIsAvailable`（`scripts/data/item/helpers.mjs`）
 
 **値を変える先のアイテムの条件**: このキーの角括弧には、値を変える先のアイテムの条件を書ける。当てはまれば 1、当てはまらなければ 0 として比べる。条件はキーと一緒に変える先のアイテムに写り、そのアイテムの値で毎回見る。
 - `prepared`: 準備している（準備の要らないものも当たる）。`carried`: 携帯している
 - `melee`・`ranged`: 白兵武器・射撃武器（アイテムの「白兵武器」「射撃武器」の欄）
 - `cat.<分類キー>`・`part.<部位キー>`・`company.<企業名>`・`key.<識別キー>`: その分類・部位・企業・識別キーのもの。`|` で区切るとどれか（アンダーマネージ＝千早製の防具 `company.千早|CHIHAYA|C2==1`）
-- `source`: 変える先が、この効果を持つアイテム自身（ニューラルワイア「ほかのニューラルウェアの電制に＋2」＝`system.category.neuralware.hack[prepared==1;source==0]`）。これだけは写すときに見て、写した先には残さない
+- `source`: 変える先が、この効果を持つアイテム自身（ニューラルワイア「ほかのニューラルウェアの電制に＋2」＝`system.category.neuralware.hack[prepared==1;source==0]`）。写すときに見て、写した先には残さない
+- `combine`: 変える先が、この効果を持つアイテムとコンバインしているもの（自分自身も当たる。コンバイナーの「コンバインしている」がオンの間）。マイティシルエット「この防具をコンバインした場合、コンバイン後の防具の制御値修正に＋1（最大0）」＝`system.category.outfit.controlMod[combine==1;controlMod<=0]` に＋1とダウングレード0。マイティシルエット自身は制の欄を持たないので、コンバインした防具にだけ乗る。`source` と同じく、写すときに見て写した先には残さない（`combinedWithBearer`）
 - それ以外の名前は、変える先のアイテムの値（`hack>=14`・`hide>=10`・`isFullAuto==1` など）
 
 例:
@@ -219,33 +221,39 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 
 判定の修正（`check.*`）・与えるダメージ・受けるダメージなど、判定やダメージのときに集める修正では、乗算・ダウングレード・アップグレード・上書き（と優先度を20より後ろにした行）は、ほかの修正をすべて足した合計に効く。内訳には「効果名（上書き 0）」のような行で、合計との差を出す（合計が変わらなければ行は出さない）。式の重複を除く経路では、重複を除いた後の合計に効く。
 
+与える・受けるBSの強度への修正（`system.condition.dealt|taken.<種別>`）のダウングレード・アップグレード・上書きは、修正の合計ではなく、もとの強度に修正を足した後の強度に効く（PPスキン「［BS：邪毒n］を受ける場合、nに－1する（最低1）」＝加算 −1 とアップグレード 1。邪毒1は1のまま、邪毒3は2）。実装: `applyConditionMagnitudeMods`（`scripts/rules/conditions.mjs`）
+
+**「（最低N）」「（最大N）」の書き方**: 辞典の「〜に＋1する（最大0）」「〜に－10する（最低1）」は、同じキーに加算の行と、ダウングレード N（最大）・アップグレード N（最低）の行を並べて書く（リビングフレーム・インキュアス・社支給武器＝危険値や「制」に＋1 とダウングレード 0、聖母勅令＝【CSカレント】に −10 とアップグレード 1、中古品＝常備化経験点に −1 とアップグレード 1）。ダウングレード・アップグレードは値全体に効くので、もとから範囲の外にある値も範囲に入れる（「制」が＋1のヴィークルにダウングレード 0 を効かせると 0 になる）。辞典で「最大0」を付ける危険値・「制」は、対象になるアイテムでは0以下なので、この違いは出ない。次の値は、コードが結果を止めるので、行を足さなくてよい: 攻撃の目標値になる相手の制御値（ヴォーパル・最低0）、相手のパリーの受け値（粉砕・最低0）、相手とヴィークルの防御力（タイガーハウル・最低0）、BSによる修正（UDOコーヒー・最大0）、BSの強度（スカベンジャーコート・最低0）。
+
 式同士の循環参照を前提にしない。使用回数の最大値の式はAE適用前に評価され、その後最大値へのAEが乗る。容量変更で消費済み回数・弾数を巻き戻さない。
 
 **この判定・この攻撃についての条件**: 判定の修正（`check.*`）・与えるダメージ（`damage.dealt*`）・受けるダメージ（`damage.taken*`）・パリーの受け値（`system.guard.parry`）・`uses.free.*` のキーには、角括弧に次の条件を書ける。当てはまれば 1、当てはまらなければ 0 として比べる（例 `[combined.stealth==1]`、`[weapon.flesh==0]`）。判定・攻撃の情報が無いところでは、これらの条件を持つ行は乗らない。これ以外の条件は今までどおり。
 - `combined.<識別キー>`: この判定・攻撃に、その技能が組み合わされている。末尾 `*` で前方一致。受けるダメージでは相手の攻撃に組み合わされた技能（ノイザーコート）
-- `style.<スタイルの識別キー>`: この判定・攻撃に、そのスタイルのスタイル技能が組み合わされている。受けるダメージでは相手の攻撃。`combined`・`style` は `|` で区切るとどれか（電心聖歌＝`[style.vasara|mayakashi==1]`、鬼羽＝`[weapon.self==1;style.kage==1]`、スピードリーダー＝`system.check.all[style.vasara==0;style.mayakashi==0;style.ayakashi==0]`）
+- `style.<スタイルの識別キー>`: この判定・攻撃に、そのスタイルのスタイル技能が組み合わされている。受けるダメージでは相手の攻撃。`combined`・`style` は `|` で区切るとどれか（電心聖歌＝`[style.vasara|mayakashi==1]`、鬼羽＝武器のダメージ修正の条件 `style.kage==1`、スピードリーダー＝`system.check.all[style.vasara==0;style.mayakashi==0;style.ayakashi==0]`）
 - `weapon.self`: この効果を持つアイテムが、この攻撃・このパリーに使った武器（ヴォーパル・アサシンヘア）
 - `weapon.parent`: この効果を持つアイテム（オプション）の準備先が、この攻撃・このパリーに使った武器（クリスタルコート）
-- `weapon.origin`: 用途で付けたこの効果の元のアイテムが、この攻撃・このパリーに使った武器（デモンサイズ・ドラゴンブラスト・黒同。武器の宣言で自分に付け、その武器での攻撃にだけ乗る）
+- `weapon.origin`: 用途で付けたこの効果の元のアイテムが、この攻撃・このパリーに使った武器（デモンサイズ・ドラゴンブラスト・黒同・青天・インナービースト・ライトニングボルト・ディスオナード・裁きのイコン・鎮魂の猟銃。武器の用途で自分に付け、その武器での攻撃にだけ乗る。「この武器による攻撃の〜」を用途で自分に付ける効果は、この条件が無いとほかの武器の攻撃にも乗る）。用途を使わず常に効く「この武器による攻撃の達成値・ダメージに＋N」は、効果ではなく武器の「判定修正」「ダメージ修正」の欄で表す（SP21X・タチミツルギ・聖滅銃など。[Outfits.md](../Game_Rules/Outfits.md)。同じ値の効果を重ねると二重に足される）。条件が付くものも、欄の「条件」（効果のキーの［ ］の中と同じ書き方）で表す（ナイトフォースE／NM・線冷など。判定修正の条件はこの判定の文脈、ダメージ修正の条件はこの攻撃とこの対象の文脈で確かめ、当てはまらなければ内訳に 0 と「条件に合わない」で残す）。`weapon.self` の効果は、判定・ダメージの修正でないもの（ヴォーパルの相手の制御値）や、武器でないアイテムが「この武器」を指すものに使う
 - `weapon.laser` / `weapon.flesh`: 攻撃に使った武器がレーザー武器 / “生身”（生身を書き換える武器を含む。物理攻撃だけ）。リアクション・受けるダメージ・パリーでは相手の攻撃の武器（クリスタルコート・守人の指輪・AD：テクニカル）
 - `timing.<アクション名>`: この判定のタイミング。`major` はイニシアチブのメジャーを含む（〈実況中継〉＝`[timing.major==0;timing.reaction==0]`）
 - `bounty.used`: この判定で報酬点を使った。報酬点を使った後に足す（マネージメントブレイン）
-- `stun.declared`: この攻撃でスタン攻撃を宣言した（線冷＝`[weapon.self==1;stun.declared==1]`）
+- `stun.declared`: この攻撃でスタン攻撃を宣言した（線冷＝武器のダメージ修正の条件 `stun.declared==1`）
 - `attack.single`: この攻撃の対象が「単体」。受けるダメージでは相手の攻撃（〈ファイアファイター〉＝`system.damage.taken.physical[attack.single==0]`）
-- `attack.vehicleCrew`: この攻撃の対象に、ヴィークルの乗員（操縦者か同乗者）が一人でもいる。攻撃する側の判定でだけ見る（ガーンデーヴァ＝対象に操縦者も同乗者もいなければ－5。`system.check.physicalAttack[weapon.self==1;attack.vehicleCrew==0]`）
+- `attack.area`: この攻撃の対象が「範囲」か「範囲（選択）」（マズルフィンガー＝武器の判定修正の条件 `attack.area==1`）
+- `attack.fullAuto`: この攻撃がフルオート射撃（用途の消費先に「使用武器（フルオート射撃）」がある。ナイトフォースE／NM＝武器の判定修正の条件 `attack.fullAuto==1`）
+- `attack.vehicleCrew`: この攻撃の対象に、ヴィークルの乗員（操縦者か同乗者）が一人でもいる。攻撃する側の判定でだけ見る（ガーンデーヴァ＝対象に操縦者も同乗者もいなければ－5。武器の判定修正の条件 `attack.vehicleCrew==0`）
 - `covering.self`: このダメージをカバーで代わりに受けていて、そのカバーの判定にこの効果を持つ技能を組み合わせた（〈女神の慈愛〉）
-- `effect.<識別キー>`（末尾 `*` で前方一致）: この効果を持つキャラクターが、その識別キーの技能・アイテムの用途で付けた効果を受けている。誰が付けたかは問わず、無効にした効果は数えない（SR09ロングゲイズ＝〈狙撃体勢〉の効果中、SRAメドゥーサ＝〈エイミング〉の効果中）
+- `effect.<識別キー>`（末尾 `*` で前方一致）: この効果を持つキャラクターが、その識別キーの技能・アイテムの用途で付けた効果を受けている。誰が付けたかは問わず、無効にした効果は数えない（SR09ロングゲイズ＝〈狙撃体勢〉の効果中、SRAメドゥーサ＝〈エイミング〉の効果中。どちらも武器の判定修正の条件）
 - `bs.self`: この効果を持つキャラクターが受けているバッドステータスの数。効果を無視しているBSも、バッドステータスとして数える効果（下の「バッドステータスとして数える」。重ねて受けていれば重ねた数）も数える（邪鬼の面・烈火の鱗＝`[bs.self>=1]`、Mxスティール・〈エイミング〉＝`[bs.self==0]`）
-- `self.wet`: この効果を持つキャラクターがウェット（蛇盾＝`system.check.physicalAttack[weapon.self==1;self.wet==1]`）
+- `self.wet`: この効果を持つキャラクターがウェット（蛇盾＝武器の判定修正の条件 `self.wet==1`。武器の欄の条件では、self はその武器の持ち主）
 - `self.damage.<系統>`: この効果を持つキャラクターが受けているダメージ（`physical`・`mental`・`social`）。`|` で区切ると合計（降魔刀・浄土＝肉体か精神のダメージを受けていれば `system.attack.value[self.damage.physical|mental>=1]`、〈ジャッジメントタイム〉＝効果を受けている人が社会ダメージを受けているとき `system.damage.taken.physical[self.damage.social>=1]`）
-- `self.skill.<識別キー>`: この効果を持つキャラクターが取得しているその技能のレベル。取得していなければ 0（マクアフティル＝〈血脈⑬：神族〉を取得していれば `[self.skill.bloodline_divine>=1]`）
-- `cut.active`: この効果を持つキャラクターがカット進行に参加している（ファイアアックス＝カット進行以外 `system.check.melee[weapon.self==1;cut.active==0]`）
+- `self.skill.<識別キー>`: この効果を持つキャラクターが取得しているその技能のレベル。取得していなければ 0（式で読むなら `@skill.<識別キー>.level`。マクアフティルの〈血脈⑬：神族〉の分は武器のダメージ修正の式 `4 + 4 * min(1, @skill.bloodline_divine.level)`）
+- `cut.active`: この効果を持つキャラクターがカット進行に参加している（ファイアアックス＝カット進行以外。武器の判定修正の条件 `cut.active==0` と「パリーの判定にも加える」）
 - `self.prepared.<絞り込み>`・`self.skills.<絞り込み>`・`self.partSlot.<部位キー>`・`cut.others.prepared.<絞り込み>`: 準備しているアイテム・取得している技能・部位の数と、カット進行に参加するほかのキャラクターの人数。下の「数える条件と式」
 - `attacker.granter`: このダメージを与えたのが、この効果を付けたキャラクター。受けるダメージで見る（〈マーキング〉＝あなたが対象に与える肉体ダメージ `system.damage.taken.physical[attacker.granter==1]`）
 - `weapon.hack`: 攻撃に使った武器に電制がある。電制が「－」なら無い、0 は有る（バーチャルアーマー）
 
-- `target.troop` / `target.troopClass` / `target.wet`: ダメージを与える対象がトループ（種類が「トループ」のものだけ。エニグマ・分身はトループ級キャラクターで入らない） / トループのアクター（エニグマ・分身も） / ウェット。ダメージの算出で対象ごとに見る。対象が決まっていなければ乗らない（ロンサムショット＝`system.damage.dealt[weapon.self==1;target.troop==1]`）
-- `target.damage.<系統>`: ダメージを与える対象が受けているダメージ（`|` で区切ると合計）（オメガブレイド＝`system.damage.dealt[weapon.self==1;target.damage.social>=17]`）
+- `target.troop` / `target.troopClass` / `target.wet`: ダメージを与える対象がトループ（種類が「トループ」のものだけ。エニグマ・分身はトループ級キャラクターで入らない） / トループのアクター（エニグマ・分身も） / ウェット。ダメージの算出で対象ごとに見る。対象が決まっていなければ乗らない（ロンサムショット＝武器のダメージ修正の条件 `target.troop==1`）
+- `target.damage.<系統>`: ダメージを与える対象が受けているダメージ（`|` で区切ると合計）（オメガブレイド＝武器のダメージ修正の条件 `target.damage.social>=17`）
 - `target.effectBySelf.<識別キー>`（末尾 `*` で前方一致）: ダメージを与える対象が、攻撃する人がその識別キーの技能・アイテムの用途で付けた効果を受けている（〈ハンターズクオリ〉＝あなたの〈マーキング〉の効果を受けている対象）
 - 対象のスタイル・ワークスで決まるダメージ（`damage.vsStyle.*`・`damage.vsWorks.*`）にも、これらの条件を書ける（浄血＝`system.damage.vsStyle.ayakashi[weapon.flesh==1]`）
 
@@ -260,14 +268,14 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 - `guard.<数>`・`hide.<数>`・`exp.<数>`: 受・隠匿値・常備化経験点がその数以上。「－」の値は当たらない
 - `melee`・`ranged`: 白兵武器・射撃武器（アイテムの「白兵武器」「射撃武器」の欄）。`defence`: 防御力を持つもの（防御力の欄が数値）
 
-例: 連慶＝`system.check.physicalAttack[self.prepared.key.linked_blessing>=2]` に `min(@prepared.key.linked_blessing - 1, 3)`、岩掌＝`system.guard.value[self.prepared.key.rock_palm>=2]` に＋2、五針＝受が2以上の白兵武器をふたつ以上 `[self.prepared.melee.guard.2>=2]`、フォースピストル＝隠匿値12以上の片手持ちの白兵武器 `[weapon.self==1;self.prepared.melee.part.one-hand.hide.12>=1]`、天の衣＝`[self.prepared.part.suit.exp.10>=1;self.prepared.part.coat.exp.10>=1]`、ステイマッスル＝防御力を持つ「部位：皮膚」のもの `[self.prepared.defence.part.skin>=1]`、SAオプティマイズ・ファッションリーダーの「防具」はボディアーマーとアーマーギア（ファッションと生体装備の防具は入れない）`cat.bodyArmor|armorGear`、勝負眼＝`min(floor((@prepared.cat.fashion + @prepared.cat.cosmetic) / 2), @skill.winning_eye.level)`。読めない絞り込みは、条件では当てはまらず、式では 0。実装: `countPreparedOutfits`・`countSkills`・`partSlotCount`・`countOthersInCut`（`scripts/data/item/helpers.mjs`）、式は `countReference`（`scripts/rules/tnx-formula.mjs`）
+例: 連慶＝`system.check.physicalAttack[self.prepared.key.linked_blessing>=2]` に `min(@prepared.key.linked_blessing - 1, 3)`、岩掌＝`system.guard.value[self.prepared.key.rock_palm>=2]` に＋2、五針＝受が2以上の白兵武器をふたつ以上 `[self.prepared.melee.guard.2>=2]`、フォースピストル＝隠匿値12以上の片手持ちの白兵武器（武器のダメージ修正の条件） `[self.prepared.melee.part.one-hand.hide.12>=1]`、天の衣＝`[self.prepared.part.suit.exp.10>=1;self.prepared.part.coat.exp.10>=1]`、ステイマッスル＝防御力を持つ「部位：皮膚」のもの `[self.prepared.defence.part.skin>=1]`、SAオプティマイズ・ファッションリーダーの「防具」はボディアーマーとアーマーギア（ファッションと生体装備の防具は入れない）`cat.bodyArmor|armorGear`、勝負眼＝`min(floor((@prepared.cat.fashion + @prepared.cat.cosmetic) / 2), @skill.winning_eye.level)`。読めない絞り込みは、条件では当てはまらず、式では 0。実装: `countPreparedOutfits`・`countSkills`・`partSlotCount`・`countOthersInCut`（`scripts/data/item/helpers.mjs`）、式は `countReference`（`scripts/rules/tnx-formula.mjs`）
 
 `effect.*`・`bs.*`・`self.*`・`cut.active` はキャラクターの状態なので、判定・攻撃の文脈が無いところでも見る。`self.*`・`cut.active` は、アイテムの値を書き換えるキー（降魔刀・浄土の攻撃力）やキャラクターの値のキーでも読む（アイテムの効果なら持ち主を見る）。
 
 キャラクターの防御力（`system.characterDefence.<S|P|I>`）に攻撃の条件（`weapon.*`・`combined.*` など）を書くと、シートの防御力には入れず、ダメージを受けるときにその攻撃が条件に合えば足す（バーチャルアーマー＝電制のある武器による攻撃に対してだけ `system.characterDefence.S[weapon.hack==1]` ほか＋2）。実装: `gatherContextCharacterDefence`（`scripts/data/item/helpers.mjs`）・`characterDefenceAgainst`（`scripts/flow/damage-flow.mjs`）。
 
 **技能の効果の設定**（効果の設定シートの欄。アイテムの効果に出る）:
-- この条件のとき、この技能を使えない（`flags.unusableWhen`）: キーの角括弧の中と同じ書き方で、キャラクターの状態の条件を書く。当てはまる間は、その効果を持つ技能を判定にも宣言にも使えず、組み合わせにも足せない。シートの技能の行は灰色になるが押せて、押すと使えない理由を警告のダイアログ（「使用できません」）で知らせる。黙って使えなくはしない（〈八卦〉＝“ウェット”のみ使用できる `self.wet==0`、〈信念の剣〉＝バッドステータスを受けている間は使えない `bs.self>=1`、〈ヘヴィファイト〉など＝ヴィークルを準備している間のみ使用できる `self.prepared.cat.vehicle==0`）。実装: `gatherConditionalUseBlocks`。止めるのは `activateItemCheck`（用途を選ぶ前と、組み合わせが決まったあと）と `TnxCheckFlow` の判定の起動・技能の追加・カードを出すとき。ダイアログは `TnxCheckFlow.noticeBlocked`
+- この条件のとき、この技能・武器を使えない（`flags.unusableWhen`）: キーの角括弧の中と同じ書き方で、キャラクターの状態の条件を書く。当てはまる間は、その効果を持つ技能を判定にも宣言にも使えず、組み合わせにも足せない。武器の効果に書くと、その武器を攻撃・パリーに使う判定を始められない（タイガーハウル＝「部位：片腕」のサイバーウェアを準備していない限り使用できない `self.prepared.cat.cyberware.part.one-arm==0`、SP21X＝ウェットは使用不可 `self.wet==1`。`weaponUseBlockNames`）。シートの技能の行は灰色になるが押せて、押すと使えない理由を警告のダイアログ（「使用できません」）で知らせる。黙って使えなくはしない（〈八卦〉＝“ウェット”のみ使用できる `self.wet==0`、〈信念の剣〉＝バッドステータスを受けている間は使えない `bs.self>=1`、〈ヘヴィファイト〉など＝ヴィークルを準備している間のみ使用できる `self.prepared.cat.vehicle==0`）。実装: `gatherConditionalUseBlocks`。止めるのは `activateItemCheck`（用途を選ぶ前と、組み合わせが決まったあと）と `TnxCheckFlow` の判定の起動・技能の追加・カードを出すとき。ダイアログは `TnxCheckFlow.noticeBlocked`
 - バッドステータスとして数える（`flags.countsAsBadStatus`）: 受けている間、受けているバッドステータスの数（条件 `bs.self`）に足す。重ねて受けていれば重ねた数だけ数える（破砕剣）。実装: `countEffectBadStatuses`（`scripts/rules/conditions.mjs`）
 
 **用途で付ける効果の設定**（効果の設定シートの欄）:
