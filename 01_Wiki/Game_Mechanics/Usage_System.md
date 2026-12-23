@@ -138,7 +138,7 @@ D&D5e の Activity は activation / duration / range / target / uses の各ま�
 | 攻撃 | `attackWeaponKind`・`weaponRefs`・`damageType`・`damageTypeOptions`・`canStun`・`noEffectVsWet` |
 | 修正 | `checkBonuses` / `checkBonusSelf` / `checkBonusSelfStackable`・`damageBonuses` / `damageBonusSelf` / `damageBonusSelfStackable` / `damageBonusSelfCondition`・`guardBonuses` / `guardBonusSelf` / `guardBonusSelfStackable`・`allowSuitChange` |
 | 効果 | `effects`（適用される効果）・`damageEffects`・`autoEffects`・`autoDamageEffects` |
-| 回復・修理・破壊 | `recoveryTargets` / `recoveryExcludes` / `recoveryAll` / `recoveryCount` / `recoveryEffects` / `recoverySceneLimit`・`repairableCategories`・`destroyableCategories` |
+| 回復 | `recoveryEffects`（範囲・個数・分類の欄は無い。使うときに一覧から選ぶ） |
 | 神業 | `defenceAction` / `negateMiracle` / `defenceScope` / `defenceCategories`・`killCategory`・`socialDecide`・`miracleEffect` |
 | 割り込み・リアクション | `grantsInterrupt` / `interruptConsumesAr`・`reactionAreaAttack` / `reactionFailsAttack` |
 | 消費 | `uses`・`consumeTargets` |
@@ -187,9 +187,9 @@ D&D5e の Activity は activation / duration / range / target / uses の各ま�
   - **基本**: 説明
   - **発動**: タイミング / 対象（＋変更不可※）/ 射程（＋変更不可※）/ 目標値 / 対決不可。技能ベース用途（check・attack）では参加技能の対決を読み取り「対決可能技能」を読み取り専用表示する
   - **効果**: 種別固有設定（check=コンボ / attack=武器・ダメージ種別・コンボ / modification=改造パラメータ）＋「適用される効果」（ActiveEffect）
-  - **判定・ダメージの修正**: 用途は「判定を修正」「ダメージを修正」の設定を持たない（旧データの該当フラグは移行で落とす）。判定・ダメージの修正は技能の「ダメージ修正」欄とダメージのカードの「このダメージを修正する技能を使う」で行う → [Damage_Rules.md](../Game_Rules/Damage_Rules.md)・[Check_Rules.md](../Game_Rules/Check_Rules.md)。
-  - **スート変更**: 〈判定〉に「**スート変更可能**」チェックボックス（`allowSuitChange`＝この用途の判定でスート不一致を置換）。アクターへ付与する場合は適用効果の AE キー `check.suitChange` を使用する。直前の判定のスートを変えるもの（フォーリングスター）は、宣言の用途の「適用される効果」に AE キー `check.suitChange.previous` を書く。正本 [Check_Rules.md](../Game_Rules/Check_Rules.md)「スートの変更」。
-  - **回復**: 効果タブの〈回復〉fieldset（check/declaration 両対応）。「回復を行う」チェック→範囲の行（大分類→小分類・部位エディタの前例踏襲）＋除外タグ（チップ＋ドロップダウン追加＝無視する指定技能と同型）＋「該当すべて」/回復数スピナー＋目標値の式（check のみ・`@condition.magnitude`/`@condition.woundValue`）。正本 [Conditions.md](Conditions.md)「回復・治療系スタイル技能」。
+  - **判定・ダメージの修正**: 用途は「判定を修正」「ダメージを修正」の設定を持たない（旧データの該当フラグは移行で落とす）。判定・ダメージの修正は技能の「ダメージ修正」欄とダメージのカードの「このダメージを修正する技能・アイテムを使う」で行う → [Damage_Rules.md](../Game_Rules/Damage_Rules.md)・[Check_Rules.md](../Game_Rules/Check_Rules.md)。
+  - **スート変更**: 〈判定〉に「**スート変更可能**」チェックボックス（`allowSuitChange`＝この用途の判定でスート不一致を置換）。アクターへ付与する場合は適用効果の AE キー `check.suitChange` を使用する。直前の判定のスートを変えるもの（フォーリングスター）は、「1回だけ行う処理」の「直前の判定のカードのスートを変える」を、宣言の用途の「適用される効果」に入れる。正本 [Check_Rules.md](../Game_Rules/Check_Rules.md)「スートの変更」。
+  - **回復**: 治療の用途（判定・宣言のどちらでもよい）。回復するものは、使うときに一覧から選ぶ。範囲・個数の設定は無い。目標値の式で `@condition.magnitude`・`@condition.woundValue` を読める。正本 [Conditions.md](Conditions.md)「回復・治療系スタイル技能」。
   - **カバーリング**: `covering` トグルはリアクションと別の独立〈カバーリング〉fieldset（トグル「カバーを行う」）に置く（カバーリングはリアクションではない）。
   - **射程の幅**: 発動タブの射程は物理射程（至近〜超遠）を選んだとき **min～max の2セレクト**（武器エディタの min～max と同形・最長「なし」=単点）。「近～遠」等の幅を持つ武器の射程を単一値に潰さないため。物理射程以外へ変更したら `rangeMax` はリセット・セレクトの出し入れは明示再描画（submitOnChange は再描画しないため）。
   - **使用回数の消費の行追加ボタン**: fieldset 全体が行集合のセクションは **legend 内に＋**を置く規約（部位・スタイル技能の技能/対決と同型）。※fieldset 内サブフィールドの行集合（回復対象の範囲・判定ボーナス行）は構造が別で対象外。
@@ -219,8 +219,9 @@ D&D5e の Activity は activation / duration / range / target / uses の各ま�
     - **ターゲット**: 起動時の対象解決（決定表駆動）で確定済みのレティクルが正（自身/単体の自動セルフでセルフバフも成立）。**宣言用途も同じ対象解決（`resolveUsageTargetRefs`）を通す**（対象=自身の宣言がノーターゲットで「対象なし」にならないように）。通常効果が無ければターゲットは読まない。
     - **付与＝効果セクション（トレイ・D&D 5e のトレイに倣う）**: 結果カード（判定結果／攻撃／ダメージ／用途使用）に**「効果」見出しの折りたたみセクション**を出す——対象行（チェックボックス・既定オン。複数対象の除外はカード常設の行で行う）＋効果行（代償は「→ 自分」表記）＋「効果を適用」ボタン。**対象の所有者か RL(GM)** が押して付与する（**自動付与はしない**＝命中/成功や誤爆の判断は卓に委ねる。アイテム着地の選択ダイアログもこの押下者が選ぶ）。押下でセクションが**畳まれるだけ**（初期=展開・折りたたみはクライアントローカルの見た目）で、**適用してもメッセージは書き換えない**＝適用済みフラグを持たない（適用の正本は対象アクター上の AE。カードの「済み」表示は実態とずれうるうえ、適用されなかった場合のやり直しを塞ぐため）。旧形式のカードもフラグを読まず常にセクションを出す。再展開すれば何度でも押し直せる（既付与分はリフレッシュで二重にならない）。付与＝供給元 AE を対象アクター（またはそのアイテム）へ**複製生成**（`disabled=false`）。**成功報告の文言・通知は出さない**（不成立の警告＝候補なし・権限なしのみ）。**適用の可視化は Foundry 標準のトークン演出**＝+効果名の浮遊テキストとトークン上のアイコン。コアの演出条件（浮遊テキスト=statuses/changes を持つ効果のみ・アイコン=temporary=statuses か持続時間あり）を満たすよう、**statuses が空の効果には付与マーカー status `tnx-applied` を注入**する（CONFIG.statusEffects 未登録 id=HUD パレットに出ないバッジ表示専用）。
     - **適用タイミング2種**: 攻撃で対象に与える効果は「**命中時点で適用**」と「**1点でもダメージを与えたら適用**」の2種類（ルール正本 [Combat_Flow.md](../Game_Rules/Combat_Flow.md)「攻撃の適用効果のタイミング2種」）。**タイミングは用途のリスト所属で決まる**（AE 側には持たせない）——攻撃タイプの用途のみ、効果タブに2つ目の fieldset **「適用される効果（ダメージ時）」**（`usage.damageEffects`・{itemId,effectId} 同形・ピッカー/解除は `data-effect-list` で共用・除外はリストごと=同じ効果を両リストに入れることも可）。`resolveUsageEffectData` がリストごとに `timing`（effects="hit"／damageEffects="damage"）を刻み、ペイロード経由で `splitEffectsByTiming` が二股。**適用は全て手動の効果セクション**: 一般（命中時）＝攻撃カード（判定の結果・対象の有無によらず表示・適用先は対象の行のチェックが付いた対象・対象行=現時点の命中対象 `includedEffectTargetRefs`＝**カバー宣言済みはカバー側へ付け替え**・フラグ更新で行ごと再描画）／ダメージ時＝ダメージカード（`finalizeDamageRoll` が damage エントリだけ引き継ぎ・対象行=カードの対象=命中対象のカバー展開済み・ダメージ適用処理と独立）。代償効果（self）は所属リストのセクションに同乗する。**「1点でも」等の条件はコード判定しない**（0 の対象は行のチェックを外して卓がスキップ）。対決（非攻撃）カードは解決を待たずに効果セクションを出す（`attackCardEffectMode`）。対象なし攻撃（RL 手動運用）は全効果をダメージカードで拾える。非攻撃用途はタイミング区分を持たず全効果を1セクションで扱う。
-    - **相手のアウトフィットを選ぶ**: ［故障］［破壊］にする効果は、用途の欄ではなく効果のキー（`isMalfunction`・`isDestroyed`・`malfunctionAtEnd`・`destroyedAtEnd`）で書く（[Active_Effects.md](Active_Effects.md)「アウトフィットに［故障］［破壊］を与える」）。「効果を適用」を押すと、相手ごとにアウトフィットを複数選ぶダイアログが出る。相手を書き換える権限が無い人の操作は、神業の破壊と同じく RL が代行する（`requestAuthority("outfitStatus")`）。［BS：捕縛］の効果を付けるときは、相手の生身と武器を複数選ぶダイアログを出し、選んだ武器ごとに捕縛を付ける（同じ供給元・同じ武器なら置き換え）。どれを選べるかは制限しない。純粋な部分は `rules/outfit-status-grant.mjs`
-    - **適用ボタンはフローの一番最後に出す**: **攻撃（ダメージフローを持つ用途）ではダメージ・チャットカードへの表示に一本化**——攻撃カード側には一切出さない（`finalizeDamageRoll` が攻撃カードのペイロードをダメージカードへ引き継ぐ）。判定結果カード/用途使用カード（非攻撃）は投稿＝フロー終端のため、そこに出す。
+    - **1回だけ行う処理**: ［故障］［破壊］にする・【AR】や報酬点の増減・ダメージを与えるなど、その場で終わることは、技能・アウトフィットの「1回だけ行う処理」に書き、効果と同じ一覧（「適用される効果」「適用される効果（ダメージ時）」）に入れる。カードの「効果」の欄に、処理ごとのボタンが出る（[Active_Effects.md](Active_Effects.md)「効果では書かず「1回だけ行う処理」で書くもの」）。［BS：捕縛］の効果を付けるときは、相手の生身と武器を複数選ぶダイアログを出し、選んだ武器ごとに捕縛を付ける（同じ供給元・同じ武器なら置き換え）。どれを選べるかは制限しない。
+    - **どの効果を付けるかは、用途だけで決める**: 技能・アウトフィットの側に「どれを付けるか」の設定は無い。用途を作ったときは、親のアイテムの効果と処理が一覧に入る。用途に技能を組み合わせると、その技能の用途に入っている効果と処理が、同じ一覧（命中・ダメージ時）に入り、組み合わせを外すと一緒に抜ける。人が外した行は戻らない。技能を書き換えても用途は変わらないが、効果や処理そのものを消したときは、用途の行も消える（`planAutoEffects`・`withoutEffectRows`）。判定のダイアログで足した技能の分は、その判定にだけ入る
+    - **適用ボタンはフローの一番最後に出す**: 攻撃では、命中時の一覧は攻撃のカード、ダメージ時の一覧はダメージのカードに出す（`finalizeDamageRoll` がダメージ時の分を引き継ぐ）。判定結果カード/用途使用カード（非攻撃）は投稿＝フロー終端のため、そこに出す。
     - **使用カードは解説カードへ統合**: 宣言の使用カードは、用途なしアイテムのロールで出る**解説カード（`postDescriptionCard`・details 折りたたみ＋アイテム名見出し＋解説本文）**と同じ様式。宣言は判定を行わず組み合わせが無いため効果文=アイテムの解説を1枚で提示できる（判定系は複数技能の効果文を要するため対象外）。適用効果があれば効果エリア（`tnx-usage-effect-area`）に効果セクションが注入される——**効果エリアは折りたたみ（details）の外**（カード枠ラッパー `.tnx-usage-use-card` 直下の末尾）に置く（解説の折りたたみは長い効果文を畳むためのもので、未押下の操作を一緒に隠してはならない。畳んでも見出し＋効果セクションは残る）。**適用効果の無い宣言もカードを出す**。解説が空なら本文ブロックは省く。
     - `prepareUsageEffectPayload`（効果データ解決＋ターゲット確定）→ ctx/攻撃ペイロード経由でカードのフラグ `usageEffects{effects[{name,data,timing,self?}], targets, sourceActorUuid}` に載せ、`renderUsageEffectButton` フックが効果セクションを描画（部品テンプレート `templates/parts/usage-effect-tray.hbs`）。代償（`self:true`）の適用先は `sourceActorUuid`＝使用者。旧形式カードは適用済みフラグを読まず常にセクションを出す（データ持ちエントリの無い旧・自分のみカードは何も出さない）。
 - **アクション技能**: ベース技能を親技能で表示固定（セレクター非表示）
@@ -257,6 +258,8 @@ D&D5e の Activity は activation / duration / range / target / uses の各ま�
 スタイル技能の「技能」欄(`comboSkill`)は、その技能が組み合わせる相手（指定技能）を表す。
 
 **宣言か判定かは、この欄だけで決まる。** 「宣言」のときだけ宣言の用途（神業として使う［神業変更技能］は神業の用途）にし、それ以外の値の技能は必ず判定の用途にする。目標値が「なし」でも、本文に判定の文が無くても判定。例外は無い。
+
+用途が要るかどうかは、先に**タイミング**で決まる。タイミングが「常時」の技能と、いつも働いているアウトフィットには用途を作らない（効果だけを置く）。アウトフィットは、使うきっかけ・使用回数・使うアクションやプロセスが書かれていれば宣言の用途を作る。書かれていなければ、ほとんどはいつも働く効果。
 
 値の種類と意味：
 

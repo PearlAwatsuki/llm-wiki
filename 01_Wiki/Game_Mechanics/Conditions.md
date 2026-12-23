@@ -34,7 +34,7 @@ D&D と違い TNX の BS は**効果が一意固定でなく、効果値がイ�
 - `conditionKind`（string）… condition の種別。コードの適用分岐・回復・表示・除去判定の鍵。
 - `magnitude`（number）… 可変の効果量（酩酊 2/5・衰弱 n・邪毒 n・電子妨害 n 等）。kind ごとに意味づけ。
 - `targetAbility`（"reason"|"passion"|"life"|"mundane"）… 重圧の対象能力値。
-- `targetUuid`（string）… 萎縮/憎悪の対象キャラ。
+- `targetUuid`（string）… 萎縮/憎悪の対象キャラ。用途のカードから付けたときは、書いていなければ付けた人（使用者）が入る（自分に付けたときは入れない。`applyConditionGrantContext`）。ほかのキャラクターを対象にするとき（偏向報道）は、付いたあとで変える。
 - `targetMode`（"include"|"exclude"）… 対象を含む時/含まない時に -5（萎縮=include / 憎悪=exclude）。
 - `durationUnit`（enum）… 回復トリガ（mainProcessStart / mainProcessEnd / cleanup / sceneEnd / cutEnd / treated / actEnd 等）。フラグ保持のみで、発火は別の仕組みが担う。
 
@@ -157,7 +157,7 @@ status id（`CONFIG.statusEffects`）が condition の一意性を担い、`cond
 - **支配されたキャラクターは RL 操作になる**。タグは type なしのマーカー（行動ブロック・ロスト処理なし・戦闘不能グループ・非重複）。
 - 付与＝**ダメージタグ改変 AE**（対象側・inflicts カスケードで評価・`applyDamageTagMods` 純関数）: `damage.replaceTag.<元タグ>`（置換・例 昏睡/精神崩壊→支配）／`damage.addTag.<元タグ>`（追加・例 抹殺に支配）。負傷由来の付与のみ対象（手動付与の状態には効かない）。
 - 解除: 上書き由来＝［昏睡］と同じ（治療目標値 20・`replacedFrom` が根拠・treatment-flow が参照）。追加由来＝追加元チャートの治療/無効化で同時解除（woundSource 紐づき・目標値には関与しない）。
-- 適用効果はダメージ適用と**同時に自動付与**される（押し順の順序依存なし）。
+- 適用効果は、ダメージのカードの「効果」の欄のボタンで付ける（自動では付かない）。タグを変える効果は、ダメージを適用する前に付ける。
 - 正本: [Damage_Rules.md](../Game_Rules/Damage_Rules.md)「特殊タグ［支配］」
 
 
@@ -165,7 +165,7 @@ status id（`CONFIG.statusEffects`）が condition の一意性を担い、`cond
 
 BS・戦闘不能・負傷を除去する回復・治療系スタイル技能の表現。数も種類も多いため**用途の設定でフレキシブルに構成**する（AE キーではない＝回復は能動的な行動でありアイテムロール原則に乗せる。回復判定へのバフは既存の `check.*`/`check.all` がそのまま効く）。
 
-- **回復できるもの**: 使用時に、対象が現在受けている状態と効果を一覧から選ぶ（チェックボックス・全選択あり）。用途の範囲・除外・回復数・受けたシーンの設定（`recoveryTargets`・`recoveryExcludes`・`recoveryAll`/`recoveryCount`・`recoverySceneLimit`）は保存されているが、候補を絞らない。どれを回復できるかは卓が判断する。システムが絞るのは神業由来の状態だけ（下記）。
+- **回復できるもの**: 使用時に、対象が現在受けている状態と効果、［故障］［破壊］しているアウトフィットを一覧から選ぶ（チェックボックス・全選択あり）。用途の側に範囲・個数の設定は無い。どれを回復できるかは卓が判断する。システムが絞るのは神業由来の状態だけ（下記）。
 - **受けたシーン（`flags.receivedScene`）**: 状態（コンディション）は生成時（`preCreateActiveEffect`・付与経路を問わず）に「どのアクトの何シーン目に受けたか」`{act: sessionState.actId, number: sessionState.sceneNumber}` を持つ。神業の治癒の「そのシーンで受けたものしか」（《腹心》《人命救助》《黄泉還り》）を卓が確かめるための記録で、回復の候補は絞らない。回復対象の選択では「（受けたシーン: <アクトの名前> / シーン<番号>）」と出す（アクトは ID でなく名前。見つからなければ番号だけ。`receivedSceneLabel`）。**付与したコピーは元の効果の刻印を引き継がない**: 用途で効果を付与するとき、元の効果（辞典や技能の上の定義）に刻まれた `receivedScene` を消してから作るので、付与先には付与した時点の場面が刻まれる。
 - **神業由来の状態（`flags.fromMiracle`）**: 神業の用途から生じた状態・効果の印。**神業の治療でしか除去できない**（回復の候補列挙と治療メニュー起点の両方でゲート）。刻む側は神業版ダメージカードの適用（終端状態の直接付与・`applyDamageChartResult` の `extraFlags`）で、カスケード（`createActiveEffect` フックの inflicts）も供給元の印を引き継ぐ。
 - **目標値**: 発動タブの目標値設定に**一本化**（回復専用の式欄は持たない＝目標値の入力先を二重化しない）。「解説参照」「その他」の自由記入欄の式が `@condition.magnitude`（選択した状態の強度・複数選択時は最大）・`@condition.woundValue`（負傷のダメージ値＝**治療対象のダメージのチャート値**・同）を参照できる（→ [Check_Rules](../Game_Rules/Check_Rules.md)「用途の目標値の扱い」）。チャート値は保存された `woundValue` フラグ優先・無ければ kind のチャート行番号から導出（`woundChartValue`＝トークントグル/手動付与の負傷はフラグを持たないため）。
