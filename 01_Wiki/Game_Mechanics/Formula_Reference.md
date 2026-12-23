@@ -118,6 +118,8 @@
 | `@system.physicalDamage.value` / `@system.mentalDamage.value` / `@system.socialDamage.value` | ダメージ値 |
 | `@system.bounty` / `@system.bountyBase` | 現在／基本報酬点 |
 | `@system.appearanceModifier` / `@system.handMaxSizeMod` | 危険値の集計／手札上限修正 |
+| `@appearances` | このアクトの間に、このキャラクターがシーンに登場した回数（進行の状態の登場の記録。無ければ 0）。怪盗＝`min(5, @appearances)` |
+| `@targets` | 用途の消費の式だけで読める、その用途の対象の数（〈非合法セクション〉＝報酬点 `@targets * 5`） |
 
 AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs.value`、参照先は `@system.combatSpeed.valueTotal`。
 
@@ -143,6 +145,8 @@ AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs
 判定・ダメージの合流処理では直接参照キーの重複を照合する。基礎能力値・カード等の基礎値を優先し、競合する修正欄は有利なものを採用。不採用欄は式全体を0にして理由を残す。新旧キー・相対参照は同じ参照先へ揃え、別Actorの値は区別する。「重複可」は指定した欄／効果にだけ適用する。差分値・達成値の内部依存を展開したり、同じ欄の中の繰り返し参照を禁止したりする処理ではない。
 
 判定結果の正式な入力表記は `@achievement`・`@diff`・`@card`。実装には別名 `@check.achievement`・`@check.margin`・`@check.card` も残るが、この3つを置き換える必要はない。
+
+`@check.fumble` は判定がファンブルなら 1、そうでなければ 0。ダメージの修正の式でこれを読むと、ファンブルでも修正を積む（〈ラッキーストライク〉＝`@card * (1 - 2 * @check.fumble)`）。
 
 ## 旧表記との対応
 

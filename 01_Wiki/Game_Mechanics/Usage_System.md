@@ -135,8 +135,8 @@ D&D5e の Activity は activation / duration / range / target / uses の各ま�
 | 対決 | `confrontation`（行の配列。「不可」は下地の行を残すマスク）・`ignoresUnopposable` |
 | 実行形式・ヴィークル | `executionForm`（治療・NPC取得だけが読む）・`requiresVehicle`・`vehicleRef` |
 | 組み合わせ | `baseSkillRef {itemId}`・`baseSkillCleared`・`autoRequiredSkillIds`・`skillRefs [{itemId}]`・`ignoreComboSkills` |
-| 攻撃 | `attackWeaponKind`・`weaponRefs`・`damageType`・`damageTypeOptions`・`canStun`・`modifyDamage`・`noEffectVsWet` |
-| 修正 | `checkBonuses` / `checkBonusSelf` / `checkBonusSelfStackable`・`damageBonuses` / `damageBonusSelf` / `damageBonusSelfStackable` / `damageBonusSelfCondition`・`guardBonuses` / `guardBonusSelf` / `guardBonusSelfStackable`・`allowRecheck`・`allowSuitChange`・`grantRecheck` |
+| 攻撃 | `attackWeaponKind`・`weaponRefs`・`damageType`・`damageTypeOptions`・`canStun`・`noEffectVsWet` |
+| 修正 | `checkBonuses` / `checkBonusSelf` / `checkBonusSelfStackable`・`damageBonuses` / `damageBonusSelf` / `damageBonusSelfStackable` / `damageBonusSelfCondition`・`guardBonuses` / `guardBonusSelf` / `guardBonusSelfStackable`・`allowSuitChange` |
 | 効果 | `effects`（適用される効果）・`damageEffects`・`autoEffects`・`autoDamageEffects`・`outfitStatus` |
 | 回復・修理・破壊 | `recoveryTargets` / `recoveryExcludes` / `recoveryAll` / `recoveryCount` / `recoveryEffects` / `recoverySceneLimit`・`repairableCategories`・`destroyableCategories` |
 | 神業 | `defenceAction` / `negateMiracle` / `defenceScope` / `defenceCategories`・`killCategory`・`socialDecide`・`miracleEffect` |
@@ -188,7 +188,7 @@ D&D5e の Activity は activation / duration / range / target / uses の各ま�
   - **発動**: タイミング / 対象（＋変更不可※）/ 射程（＋変更不可※）/ 目標値 / 対決不可。技能ベース用途（check・attack）では参加技能の対決を読み取り「対決可能技能」を読み取り専用表示する
   - **効果**: 種別固有設定（check=コンボ / attack=武器・ダメージ種別・コンボ / modification=改造パラメータ）＋「適用される効果」（ActiveEffect）
   - **判定・ダメージの修正**: 用途は「判定を修正」「ダメージを修正」の設定を持たない（旧データの該当フラグは移行で落とす）。判定・ダメージの修正は技能の「ダメージ修正」欄とダメージのカードの「このダメージを修正する技能を使う」で行う → [Damage_Rules.md](../Game_Rules/Damage_Rules.md)・[Check_Rules.md](../Game_Rules/Check_Rules.md)。
-  - **スート変更**: 〈判定〉の通常モードに「**スート変更可能**」チェックボックス（`allowSuitChange`＝この用途の判定でスート不一致を置換）。アクターへ付与する場合は適用効果の AE キー `check.suitChange` を使用する。正本 [Check_Rules.md](../Game_Rules/Check_Rules.md)「スートの変更」。
+  - **スート変更**: 〈判定〉に「**スート変更可能**」チェックボックス（`allowSuitChange`＝この用途の判定でスート不一致を置換）。アクターへ付与する場合は適用効果の AE キー `check.suitChange` を使用する。正本 [Check_Rules.md](../Game_Rules/Check_Rules.md)「スートの変更」。
   - **回復**: 効果タブの〈回復〉fieldset（check/declaration 両対応）。「回復を行う」チェック→範囲の行（大分類→小分類・部位エディタの前例踏襲）＋除外タグ（チップ＋ドロップダウン追加＝無視する指定技能と同型）＋「該当すべて」/回復数スピナー＋目標値の式（check のみ・`@condition.magnitude`/`@condition.woundValue`）。正本 [Conditions.md](Conditions.md)「回復・治療系スタイル技能」。
   - **カバーリング**: `covering` トグルはリアクションと別の独立〈カバーリング〉fieldset（トグル「カバーを行う」）に置く（カバーリングはリアクションではない）。
   - **射程の幅**: 発動タブの射程は物理射程（至近〜超遠）を選んだとき **min～max の2セレクト**（武器エディタの min～max と同形・最長「なし」=単点）。「近～遠」等の幅を持つ武器の射程を単一値に潰さないため。物理射程以外へ変更したら `rangeMax` はリセット・セレクトの出し入れは明示再描画（submitOnChange は再描画しないため）。
@@ -342,9 +342,9 @@ D&D5e の Activity は activation / duration / range / target / uses の各ま�
 
 ## 攻撃の使用武器の解決
 
-**一本目の武器＝アクターシートのアウトフィットタブの「攻撃で使用」**（`system.weaponRefs.attackItemId`・空欄＝生身）。**用途の weaponRefs（「使用武器の追加」）＝2本目以降の追加分**（複数武器合算能力の表現）。
+**一本目の武器＝アクターシートのアウトフィットタブの「攻撃で使用」**（`system.weaponRefs.attackItemId`・空欄＝生身）。ただし、用途を持つアイテムが武器なら、一本目はその武器自身（銃座「あなたがメジャーで使用することで、…物理攻撃を行なう」。`firstAttackWeapon`）。**用途の weaponRefs（「使用武器の追加」）＝2本目以降の追加分**（複数武器合算能力の表現）。
 
-- 攻撃フロー（攻撃力合算）・用途シートの使用武器表示・射程「武器」の解決は、すべて `attack-weapons.mjs`（`resolveAttackWeapons`＝シート武器→追加分・ID 重複除去）の解決結果を使う。
+- 攻撃フロー（攻撃力合算）・用途シートの使用武器表示・射程「武器」の解決は、すべて `attack-weapons.mjs`（`resolveAttackWeapons`＝一本目→追加分・ID 重複除去）の解決結果を使う。
 - 生身書き換え（全身義体・生身変更装備）が「攻撃で使用」に選ばれている場合は一本目として扱い、表記はアウトフィットタブと同じ「生身（名前）」。
 - アウトフィットタブで「攻撃で使用」を変更しても、既存用途の**保存済み射程**は書き換えない（表示・攻撃は使用武器をライブに読む）。
 

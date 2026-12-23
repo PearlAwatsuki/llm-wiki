@@ -48,7 +48,7 @@
 | ヴィークル | `vehicle` | ドローン | `drone` | `vehicle` |
 | ヴィークル | `vehicle` | ヴィークルオプション | `vehicleOption` | `vehicle` |
 | 住宅 | `housing` | 住宅施設 | `residence` | `residence` |
-| 住宅 | `housing` | 住宅オプション | `housingOption` | `general` |
+| 住宅 | `housing` | 住宅オプション | `housingOption` | `general` / `weapon` |
 | 住宅 | `housing` | 住宅アクセサリ | `housingAccessory` | `general` |
 | アイテム | `item` | ツール | `tool` | `general` |
 | アイテム | `item` | マジックアイテム | `magicItem` | `general` |
