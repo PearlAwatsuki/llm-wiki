@@ -95,6 +95,7 @@
 | `@target.works.<key>` | 対象が指定組織のワークスを持てば1、なければ0 |
 | `@target.isWet` | 対象がウェットなら1、そうでなければ0 |
 | `@target.damage.<系統>` | 対象が受けているダメージ（`physical`・`mental`・`social`）。エグゼキューター＝`min(floor(@target.damage.social / 2), 10)` |
+| `@target.condition.<種類>.magnitude` | 対象が受けているバッドステータスの強度。受けていなければ 0（〈毒術〉「対象に［BS：邪毒］によるダメージを与える」＝「1回だけ行う処理」の値に `@target.condition.poison.magnitude`） |
 
 対象を渡す呼出側でのみ利用できる。`@target.skill` / `@target.outfit` を一括公開する処理はない。対象条件による修正行の有効／無効も用途側で設定できる。
 
@@ -106,8 +107,22 @@
 | `@skills.<絞り込み>` | 取得している技能のうち、絞り込み（`key`・`style`）に合うものの数（〈信念の剣〉＝`min(@skills.style.fate + 3, @skill.sword_of_conviction.level * 5)`） |
 | `@partSlot.<部位キー>` | キャラクターの部位の数（効果込み。〈アタックアーム〉＝`@partSlot.one-arm`） |
 | `@cut.others.prepared.<絞り込み>` | カット進行に参加する、自分以外のキャラクターのうち、絞り込みに合うアイテムを準備している人数（護部＝`@cut.others.prepared.key.guardian_unit + 1`） |
+| `@weapons.<絞り込み>` | この判定・攻撃に使った武器のうち、絞り込みに合うものの数。判定・攻撃の外では 0（〈一器当千〉「「タイプ：攻撃」の式神装備を使用していた場合、さらにその攻撃の達成値に＋1」＝`min(1, @weapons.shikiType.attack)`） |
+| `@combined.<絞り込み>` | この判定・攻撃に組み合わせた技能のうち、絞り込み（`key`・`style`）に合うものの数。この式を持つ技能自身も数える（〈竜の御子〉「他のハイランダーのスタイル技能と組み合わせている場合のみ」＝`min(1, max(0, @combined.style.highlander - 1))` を掛ける） |
+| `@effect.<識別キー>` | その技能・アイテムの効果を受けていれば 1、いなければ 0（〈隠された殺意〉「〈トランス〉の効果を受けている場合、代わりに…＋［レベル×2］」＝`@skill.hidden_killing_intent.level * (1 + @effect.trance)`） |
 
 絞り込みと、条件の `self.prepared.*` などとの対応は [Active_Effects.md](Active_Effects.md) の「数える条件と式」。どの式でも使える（効果の値・判定の修正・ダメージの修正・使用回数）。式の @ 参照には `|` を書けないので、分類のどれかを数えるときは数を足す（勝負眼＝`@prepared.cat.fashion + @prepared.cat.cosmetic`）。読めない絞り込みは 0。
+
+## 選択項目で選んだもの
+
+`@chosen.<欄>.*` は、その式を持つ技能・アイテムの選択項目（[Active_Effects.md](Active_Effects.md)「選択項目」）で選んだものを読む。
+
+| 選ぶ種類 | 参照キー |
+|---|---|
+| アウトフィット | `@chosen.<欄>.attack.value`・`.guard.value`・`.defence.S` など。無い値は 0（〈歪曲〉＝`-(@chosen.a.attack.value)`） |
+| 能力値 | `@chosen.<欄>.value`＝その能力値（〈離れ業〉「＋［あなたの選択した能力値］」） |
+| 技能 | `@chosen.<欄>.level`＝その技能のレベル |
+| 決まった選択肢 | `@chosen.<欄>.value`＝選んだ選択肢の値が数なら、その数（〈伝命〉「選択したものと同じダメージ」） |
 
 ## その他のActor参照
 
@@ -141,7 +156,7 @@ AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs
 | 差分値の10分の1を切り捨てる | `floor(@diff / 10)` |
 | ウェット以外の対象に5を加える | `5 * (1 - @target.isWet)` |
 
-数値・算術式・参照を決定的に評価する。ダイス・自由文・構文エラーなど評価不能な式は数値として適用しない。追加行の「供給元」は表示上の帰属であり、参照アイテムを自動で切り替えない。
+数値・算術式・参照を決定的に評価する。ダイス・自由文・構文エラーなど評価不能な式は数値として適用しない。どこにも無い参照は 0 として計算する（Foundry の決まり）ので、参照を書き間違えても式は止まらない。持っているアウトフィットの数を式で読む参照（`@owned.*`）は無い。条件 `self.owned.<絞り込み>` を使う。追加行の「供給元」は表示上の帰属であり、参照アイテムを自動で切り替えない。
 
 判定・ダメージの合流処理では直接参照キーの重複を照合する。基礎能力値・カード等の基礎値を優先し、競合する修正欄は有利なものを採用。不採用欄は式全体を0にして理由を残す。新旧キー・相対参照は同じ参照先へ揃え、別Actorの値は区別する。「重複可」は指定した欄／効果にだけ適用する。差分値・達成値の内部依存を展開したり、同じ欄の中の繰り返し参照を禁止したりする処理ではない。
 
@@ -163,6 +178,10 @@ AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs
 | `@override.check.cardValue(A)` | 判定に使用したカードの数字を変える（A・2〜10・J・Q・K） | 〈ブルズアイ〉 |
 | `@override.formula.<式の値>(変えたあとの数の式)` | スタイル技能の効果で参照する値を変える | 〈ロックンロール〉＝`@override.formula.card(@card + @abilities.passion.value)` |
 | `@override.damage.dealtNoReductionSkill` / `.damage.dealtNoReduction` | ［ダメージ軽減技能］で軽減できない／軽減、減少できない | 〈霞斬り〉・〈覚醒者〉 |
+| `@override.damage.keepReductionSkill` | この使用で使う［ダメージ軽減技能］は無効にされない（上の行のダメージにも使える） | 〈生還〉＝`-(@achievement) + @override.damage.keepReductionSkill` |
+| `@override.damage.dealtApplyAs.<系統>(変えた系統)` | 与えるダメージを、別の系統のダメージチャートで見る | 〈精神爆破〉「ダメージ算出後、肉体ダメージチャートを参照する」＝`@override.damage.dealtApplyAs.mental(physical)` |
+| `@override.damage.dealtAsConditionOption.<状態>(点数)` | 最終ダメージがその点数以上なら、ダメージの代わりにその状態を与えることを選べる（「ダメージ適用」の画面の「ダメージを変える」で選ぶ） | 〈点穴〉＝`@override.damage.dealtAsConditionOption.faint(20)` |
+| `@override.check.meleeAsFlesh` | 白兵武器を使った物理攻撃とパリーを、“生身”を使ったものとしても扱う（スタイル技能の条件だけに働く） | 〈纏気〉 |
 | `@override.damage.dealtControlFail` | 対象の制御判定が自動的に失敗する | 〈乱気〉 |
 | `@override.damage.dealtReplaceTag.<元の状態>(変えた状態)` / `.damage.dealtAddTag.<元の状態>(足す状態)` | 与える状態を変える／足す | 〈洗脳〉＝`@override.damage.dealtReplaceTag.stupor(dominated)` |
 | `@override.damage.dealtReplaceTagOption.<元の状態>(変えた状態)` | 与える状態を「変更できる」（「ダメージ適用」の画面の「ダメージを変える」で選ぶ） | 〈急所外し〉＝`@override.damage.dealtReplaceTagOption.dead(faint) + @override.damage.dealtReplaceTagOption.coma(faint)` |
@@ -171,6 +190,7 @@ AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs
 - `[条件]` の書き方は効果のキーと同じ。ダメージ修正の適用系統・対象条件と、武器の欄の「条件」は、数と同じく上書きにも働く
 - 技能のシートでは、欄の下に内容が文で出る。キーの書き間違いなど読めない上書きは理由を赤い字で出し、用途シートの上にも出して、判定を止める
 - 続く効果と同じところを変えるときは、この1回の上書きを優先する
+- ダメージのカードから使う技能の「ダメージ修正」に書いた上書きも、そのダメージに働く（〈戦女神Ⅱ〉「〈戦女神〉の効果を受けた肉体ダメージは［ダメージ軽減技能］で軽減できなくなる」）。カバーの用途に組み合わせた［ダメージ軽減技能］の軽減も外れる
 - 達成値・ダメージの増減、「対決」欄、消費先、射程のように、今ある欄で書けるものには使わない。書けないときも、上書きにするか欄を足すかは、効果ごとに比べて決める
 - 実装: 読み取り＝`scripts/rules/formula-override-syntax.mjs`、働かせ方＝`scripts/rules/formula-overrides.mjs`。上書きのある行は判定の結果（`overrideRows`）に残り、判定のあとのダメージ・軽減・付ける効果の強度はそこから読む
 

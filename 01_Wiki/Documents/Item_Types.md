@@ -54,7 +54,7 @@
 | **style** | base | isPersona, isKey, level, miracle, reason/passion/life/mundane (value/control) |
 | **miracle** | base + usage | furigana, usageCondition, uses, **asOther** `{mode: ""\|choice\|log, selected=選んだ効果の uuid, choices[{skillUuid=区分の技能, uuid=参照先の神業}]}`（他の神業として使う: 《万能道具》《半身》《神意》=choice＝〈フォルム〉等を選ぶときに選んで固定・《突然変異》=log。区分と参照先は**どちらもドロップ**で指定） |
 | **generalSkill** | base + usage + skillBase | generalSkillCategory, initialSkill, onomasticSkill |
-| **styleSkill** | base + usage + skillBase | unique, style, comboSkill[], timing[], target, range, confrontation[], uses, special/performance/secret/mystery, 自動取得（autoAcquireItems[]＝インポートボックスで関連付け, weaponUseMandatory）, 取得・経験点（expFree, excludeFromCount, levelRef `{enabled, key}`）, 神業書き換え（miracleRewrite） |
+| **styleSkill** | base + usage + skillBase | unique, style, comboSkill[], timing[], target, range, confrontation[], uses, special/performance/secret/mystery, 自動取得（autoAcquireItems[]＝インポートボックスで関連付け）, 取得・経験点（expFree, excludeFromCount, levelRef `{enabled, key}`）, 神業書き換え（miracleRewrite） |
 | **weapon** | base + outfitBase + extensible | attack `{damageType, value}`, guardValue `{mode,value}`, range `{min,max}`, **isFleshChange**（生身変更装備） |
 | **armor** | base + outfitBase | defence `{mode,S_defence,P_defence,I_defence}`, controlMod `{mode,value}` |
 | **ianus** | base + outfitBase + extensible | controlMod `{mode,value}` |
