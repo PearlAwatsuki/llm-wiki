@@ -149,6 +149,30 @@ AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs
 
 `@check.fumble` は判定がファンブルなら 1、そうでなければ 0。ダメージの修正の式でこれを読むと、ファンブルでも修正を積む（〈ラッキーストライク〉＝`@card * (1 - 2 * @check.fumble)`）。
 
+## 上書き（`@override`）
+
+「組み合わせて与える肉体ダメージは［ダメージ軽減技能］で軽減できない」のように、1回の判定・攻撃だけに働き、終わればあとに何も残らない効果の書き方。技能・武器・用途の「判定修正」「ダメージ修正」などの式に書くと、数を足す代わりに、その判定・ダメージの扱いを変える。
+
+書き方: `@override.<効果のキーから system. を除いた名前>[条件](値)`
+
+| 参照キー | 意味 | 例 |
+|---|---|---|
+| `@override.ignore.bs` / `.ignore.bs.<種別>` / `.ignore.damage.<系統>` / `.ignore.all` | 受けている状態の影響を受けない（達成値の修正だけでなく、使えなくする効果も） | 〈ベイルアウト〉「［BS：捕縛］された武器で攻撃したり…できる」 |
+| `@override.ignore.check.bs` / `.ignore.check.styleSkill` / `.ignore.check.styleSkillMinus` / `.ignore.check.minus` | 達成値への修正だけを受けない（バッドステータスによるもの／スタイル技能によるもの／スタイル技能によるマイナス／マイナスすべて） | 〈悪辣〉「バッドステータスによる判定への修正を受けない」 |
+| `@override.ignore.recovering` | 回復しようとしている状態の影響を受けない | 〈獅子心〉 |
+| `@override.check.cardValue(A)` | 判定に使用したカードの数字を変える（A・2〜10・J・Q・K） | 〈ブルズアイ〉 |
+| `@override.formula.<式の値>(変えたあとの数の式)` | スタイル技能の効果で参照する値を変える | 〈ロックンロール〉＝`@override.formula.card(@card + @abilities.passion.value)` |
+| `@override.damage.dealtNoReductionSkill` / `.damage.dealtNoReduction` | ［ダメージ軽減技能］で軽減できない／軽減、減少できない | 〈霞斬り〉・〈覚醒者〉 |
+| `@override.damage.dealtControlFail` | 対象の制御判定が自動的に失敗する | 〈乱気〉 |
+| `@override.damage.dealtReplaceTag.<元の状態>(変えた状態)` / `.damage.dealtAddTag.<元の状態>(足す状態)` | 与える状態を変える／足す | 〈洗脳〉＝`@override.damage.dealtReplaceTag.stupor(dominated)` |
+
+- 式の中では 0 として数えるので、数と一緒に書ける（〈幻想の爪〉＝`@skill.claws_of_illusion.level * 3 + @override.damage.dealtNoReductionSkill`）。いくつ並べてもよい
+- `[条件]` の書き方は効果のキーと同じ。ダメージ修正の適用系統・対象条件と、武器の欄の「条件」は、数と同じく上書きにも働く
+- 技能のシートでは、欄の下に内容が文で出る。キーの書き間違いなど読めない上書きは理由を赤い字で出し、用途シートの上にも出して、判定を止める
+- 続く効果と同じところを変えるときは、この1回の上書きを優先する
+- 達成値・ダメージの増減、「対決」欄、消費先、射程のように、今ある欄で書けるものには使わない。書けないときも、上書きにするか欄を足すかは、効果ごとに比べて決める
+- 実装: 読み取り＝`scripts/rules/formula-override-syntax.mjs`、働かせ方＝`scripts/rules/formula-overrides.mjs`。上書きのある行は判定の結果（`overrideRows`）に残り、判定のあとのダメージ・軽減・付ける効果の強度はそこから読む
+
 ## 旧表記との対応
 
 旧参照も互換用に残るが、新規入力は上記を使う。素値と実効値を取り違えない。
