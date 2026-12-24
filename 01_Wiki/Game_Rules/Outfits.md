@@ -467,6 +467,7 @@ AE を使わず直接読み取りロジック側の条件で処理**する。AE 
 - **実効フラグ `isPreparedEffective`**（アクター `prepareDerivedData` の `_prepareOptionPreparedGate` で派生）＝保存 `isPrepared` かつ装備先が存在し準備済み。非オプションは `isPrepared` と同値。占有・入れ子表示・戦闘の使用可否・準備トグルの活性表示はこの**実効値**を読む（AE・削除など非トグル経路でも状態が古くならない安全網）。
 - **トグルのゲート**（シート `_onToggleOutfitFlag`）: 装備先が未準備ならオプションを準備 ON にできない（`isCarrying` 前提と同様）。準備トグルは装備先未準備のとき**無効化**。
 - **連動解除**: ホスト（非オプション）を準備解除（または携帯解除→準備解除）したら、配下の準備済みオプションも自動で準備解除する。
+- **準備の条件に合わなくなったとき**: 使う部位の数や準備先のスロットが足りないなど、準備の条件に合わないアウトフィットは準備を外し、「「長ラン」の準備を外しました（使う部位の数が足りないため）。」のように理由を知らせる（準備先といっしょに外れるオプションは知らせない）。実装: `planInvalidOutfitPreparation`・`reconcileOutfitPreparation`
 - 正本: Check_Rules ではなく本節。実装は `character-base.mjs`／`tnx-character-sheet-base.mjs`。
 
 ## カテゴリ（大分類 → 小分類 → Item type 対応）

@@ -165,6 +165,7 @@ AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs
 | `@override.damage.dealtNoReductionSkill` / `.damage.dealtNoReduction` | ［ダメージ軽減技能］で軽減できない／軽減、減少できない | 〈霞斬り〉・〈覚醒者〉 |
 | `@override.damage.dealtControlFail` | 対象の制御判定が自動的に失敗する | 〈乱気〉 |
 | `@override.damage.dealtReplaceTag.<元の状態>(変えた状態)` / `.damage.dealtAddTag.<元の状態>(足す状態)` | 与える状態を変える／足す | 〈洗脳〉＝`@override.damage.dealtReplaceTag.stupor(dominated)` |
+| `@override.damage.dealtReplaceTagOption.<元の状態>(変えた状態)` | 与える状態を「変更できる」（「ダメージ適用」の画面の「ダメージを変える」で選ぶ） | 〈急所外し〉＝`@override.damage.dealtReplaceTagOption.dead(faint) + @override.damage.dealtReplaceTagOption.coma(faint)` |
 
 - 式の中では 0 として数えるので、数と一緒に書ける（〈幻想の爪〉＝`@skill.claws_of_illusion.level * 3 + @override.damage.dealtNoReductionSkill`）。いくつ並べてもよい
 - `[条件]` の書き方は効果のキーと同じ。ダメージ修正の適用系統・対象条件と、武器の欄の「条件」は、数と同じく上書きにも働く
