@@ -16,6 +16,9 @@
 
 | フィールド | 型 | 備考 |
 |---|---|---|
+| brackets | ArrayField | 項目 param と値 value。射程のみ rangeMin・rangeMax を読む。切り替え中の bracketOn は派生計算で作る |
+| attachedOutfits | ArrayField | 付属品の uuid・name・slots。同じ付属品を複数行に置ける |
+| attachedTo | StringField | 取り込んだ付属品が保持する付属元のアイテムID |
 | isPrepared | BooleanField | 準備済み（＝部位への装備。即使用可能） |
 | isCarrying | BooleanField | 携帯中（アクトに持参） |
 | `isPre-play` | BooleanField | プレアクト購入 |
