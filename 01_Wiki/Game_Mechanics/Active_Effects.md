@@ -40,6 +40,9 @@ AEの変更キーは変更先を指定し、値に書くFormulaは参照元を�
 | `system.category.ianus.slot.surface.capacity[prepared==1]` | IANUS の表層意識のスロットの数（相貌＝＋2、AEM＝＋1）。分類で IANUS を指し、準備している IANUS に写す |
 | `system.baseAttack.damageType` | 生身のダメージ種別（S/P/I/X） |
 | `system.handMaxSizeMod` | 手札上限修正（ネイティブ適用の例外） |
+| `system.handMaxSizeOverride` | 手札上限を指定枚数に固定する。論理意匠・〈ファイブカード〉で使う |
+| `system.opposingDodgeMod` | 使用武器の効果が攻撃に対するドッジの達成値を修正する |
+| `system.shiki.single`・`system.shiki.limit`・`system.shiki.all` | [式神装備の深化](../../02_System/Shiki_Deepening_Design.md) |
 | `system.skill.<key>.level` | 一般技能・スタイル技能の実効レベル |
 | `system.skill.<key>.usesBounty` | 技能の報酬点使用可否 |
 | `system.skill.<key>.uses.max` / `.uses.type` | 他の技能の使用回数の最大値／種別（期間）を変える（〈ハヤブサⅢ〉「〈ハヤブサ〉の使用回数制限を1カットに1回に変更する」）。種別の上書きは対象の技能の実効の種別 `uses.typeTotal` に着地し、設定の種別は変えない。制限の一覧と期間の境界での回復は実効の種別を読む |
