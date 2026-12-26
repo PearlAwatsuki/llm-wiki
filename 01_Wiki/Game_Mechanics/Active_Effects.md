@@ -72,7 +72,7 @@ AEの変更キーは変更先を指定し、値に書くFormulaは参照元を�
 | `system.check.<key>.<action>` | 指定技能のアクションタイミング限定判定 |
 | `system.check.<usageType>` | 指定用途タイプの判定 |
 | `system.check.meleeAttack` / `.rangedAttack` | 白兵攻撃／射撃攻撃の判定 |
-| `system.check.targetValue` | 判定の目標値への修正（判定する人の効果から集める）。目標値の無い判定・目標値を相手の制御値で決める判定には足さない。判定ダイアログの目標値の下に内訳が出る。条件で判定をしぼる（大盛り＝`system.check.targetValue[purchase.cat.food==1]` に＋5）。「次の判定まで」の効果なら、制御判定でない次の判定で消える。実装: `gatherCheckTargetValueSources`・`TnxCheckFlow._applyTargetValueMods` |
+| `system.check.targetValue` | 判定の目標値への修正（判定する人の効果から集める）。目標値の無い判定・目標値を相手の制御値で決める判定には足さない。判定ダイアログの目標値の下に内訳が出る。条件で判定をしぼる（大盛り＝`system.check.targetValue[kind.purchase==1;purchase.cat.food==1]` に＋5）。購入では、いつでも入手できるか・カードを出さずに買えるかも、足した目標値で決まる（[Purchase_and_Modification.md](../Game_Rules/Purchase_and_Modification.md)）。「次の判定まで」の効果なら、制御判定でない次の判定で消える。実装: `gatherCheckTargetValueSources`・`TnxCheckFlow._applyTargetValueMods` |
 | `system.check.cardValue` | 使用カードの数字を選択値で上書き。「次の判定まで」などの続く効果で使い、行の条件（`combined.*`・`style.*`）も書ける（〈鞄持ち〉） |
 | `system.check.suitChange` | スート変更許可マーカー（値不要）。キーに判定の条件を書ける（オペトランク＝〈スーパードクター〉を組み合わせた判定 `system.check.suitChange[combined.super_doctor==1]`）。制御判定では効かない。アウトフィットの使用で付ける効果（オペトランク：宣言で「次の判定まで」の効果を自分に付ける）にし、使用回数は宣言のときに消費する。スートを変えても何も消費しない。次の当てはまる判定（制御判定以外）が終わると消える |
 | `system.check.suitChange.control` | 制御判定でもスートを変えられる（奇跡の生還）。判定のダイアログの「スートを変更する」が制御判定にも出る。奇跡の生還は宣言で「次の判定まで」の効果として自分に付け、次の制御判定が終わると消える |
@@ -267,7 +267,7 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 - `parry.flesh`: “生身”でパリーした（生身を書き換える武器を含む）。リアクションの `weapon.flesh` は相手の武器を見るので、自分のパリーはこちらで見る（〈拳法〉＝`system.check.parry[parry.flesh==1;combined.melee==1]`、プライマルソウル・〈鱗の王〉）
 - `timing.<アクション名>`: この判定のタイミング。`major` はイニシアチブのメジャーを含む（〈実況中継〉＝`[timing.major==0;timing.reaction==0]`）
 - `kind.<判定の種類>`: この判定の種類（`|` で区切るとどれか）。`appearance`（登場判定）・`information`（情報収集判定）・`purchase`（購入判定）は判定の始め方で決まる。`identityDetect`（正体・変装を看破する判定）・`identityHide`（正体を隠す・変装する判定）・`concealedDetect`（隠匿しているものを見つける判定）・`housingOptionDisable`（住宅オプションを解除する判定）・`fortune`（運命を占う判定）は、判定ダイアログの「判定の種類」か、RL の判定要求の「判定の種類」で選ぶ（攻撃・制御判定・登場・情報収集・購入の判定では選ばない）。フーダニット＝`system.check.stealth[kind.identityHide==1]`、モナハン＝`system.check.perception[kind.identityDetect|concealedDetect==1]`、ニューロデッキ＝`system.check.all[kind.fortune==1;cut.active==0]`、ノックレス＝`system.check.all[kind.housingOptionDisable==1]`。辞典の効果が場面で修正を絞る種類として、ほかに `personSearch`（人を探す・人の情報を得る判定）・`objectSearch`（物を探す判定）・`housingSecurityDisable`（住宅のセキュリティを解除する判定）・`securityDisable`（住宅以外のセキュリティを解除する判定）・`intrusion`（建物・施設に侵入する判定）・`dangerSense`（危険を察知する判定）・`hideSelf`（姿を隠す判定）・`tracking`（追跡する判定）・`trackingResist`（追跡に抵抗する判定。グレイダスト＝`system.check.all[kind.trackingResist==1]`）・`visual`（視覚による判定。クロームアイ）・`request`（他人に頼みごとをする判定）も選べる（〈指名手配〉＝`kind.personSearch`）。実装: `scripts/rules/check-kinds.mjs`
-- `purchase.cat.<分類キー>`: 購入判定で買うアイテムの分類（大分類・小分類・副分類。`|` で区切るとどれか）（ファクトリーセル＝`system.check.purchase[purchase.cat.drug==1]`、大盛り＝`system.check.targetValue[purchase.cat.food==1]`）
+- `purchase.cat.<分類キー>`: その判定で買う・手に入れるアイテムの分類（大分類・小分類・副分類。`|` で区切るとどれか）（ファクトリーセル＝`system.check.purchase[purchase.cat.drug==1]`）。購入判定のほか、判定で選んだアウトフィットを得る技能（〈サバイバルサーチ〉など）でも読む（プランター「フーズのアウトフィットを取得する判定」）。購入判定だけに絞るときは `kind.purchase==1` も書く（大盛り「フーズを購入する判定」＝`system.check.targetValue[kind.purchase==1;purchase.cat.food==1]`）
 - `bounty.used`: この判定で報酬点を使った。報酬点を使った後に足す（マネージメントブレイン）
 - `stun.declared`: この攻撃でスタン攻撃を宣言した（線冷＝武器のダメージ修正の条件 `stun.declared==1`）
 - `attack.single`: この攻撃の対象が「単体」。受けるダメージでは相手の攻撃（〈ファイアファイター〉＝`system.damage.taken.physical[attack.single==0]`）
@@ -283,13 +283,15 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 - `self.damage.<系統>`: この効果を持つキャラクターが受けているダメージ（`physical`・`mental`・`social`）。`|` で区切ると合計（降魔刀・浄土＝肉体か精神のダメージを受けていれば `system.attack.value[self.damage.physical|mental>=1]`、〈ジャッジメントタイム〉＝効果を受けている人が社会ダメージを受けているとき `system.damage.taken.physical[self.damage.social>=1]`）
 - `self.ability.<能力値>`: この効果を持つキャラクターの能力値の実効値（`reason`・`passion`・`life`・`mundane`）（イワト盛り「【生命】が10以上の時に使用可能」＝使えない条件 `self.ability.life<10`）
 - `self.style.<スタイルの識別キー>`: この効果を持つキャラクターが持っているそのスタイルのレベル。持っていなければ 0（コモンセンスⅡ「コモンが準備した場合」＝`[self.style.common>=1]`）
-- `self.ghost`: この効果を持つキャラクターがゴーストで、今のシーンに登場している（北斎・ギーク・カットプロセス・クレイドル）
+- `self.appearing`: この効果を持つキャラクターが、今のシーンに登場している（エルヴィス「あなたが登場してるシーンへの他のキャラクターの登場判定」・サーベイランス・TBG会員証「シーンに登場している間」・キングチェアー＝`[self.appearing==1]`、〈戦闘訓練〉・ショックブザー「シーンに登場しているキャラクターのみ使用可能」＝使えない条件 `self.appearing==0`、〈天災〉〈ビッグオーダー〉「あなたが舞台裏にいる間しか使用できず」＝使えない条件 `self.appearing==1;combined.emperors_garden==0`。〈帝王の庭〉と組み合わせれば、登場していても使える）
+- `self.ghost`: この効果を持つキャラクターがゴーストで、今のシーンに登場している（北斎・ギーク・カットプロセス・クレイドル・〈路傍の石〉）
+- `self.troops`: この効果を持つキャラクターのトループ（種別がトループのもの。エニグマ・分身は入らない）のうち、今のシーンに登場しているグループの数。壊滅したもの（人数0）は数えない。トループのシートの「所有者」がそのキャラクターのものと、そのキャラクターのトループ取得技能・用途の「取得するアクター」に設定してあるもの（〈北風と太陽〉〈全戦力投入〉＝使えない条件 `self.troops==0`、〈狂信者〉「エキストラかトループを所持して登場させている必要がある」＝`self.troops==0;self.extras==0`）
 - `self.extras.<絞り込み>`: この効果を持つキャラクターが持っているエキストラのアウトフィット（小分類「エキストラ」）のうち、絞り込みに合い、そのエキストラ（エキストラの欄でつないだキャラクター）が今のシーンに登場しているものの数（優秀な秘書など「このエキストラがあなたと同じシーンに登場している場合」＝`self.extras.key.<自分の識別キー>>=1`。脱獄常習犯は使えない条件 `self.extras.key.habitual_escapee==0`）
 - `scene.phase.<フェイズ>`・`scene.area.<エリア>`（`|` で区切るとどれか）: 今のフェイズ（`opening`・`research`・`climax`・`ending`）・今のシーンのエリア（`red`・`yellow`・`green`・`white`・`sanctuary`）（カストラート＝クライマックスフェイズ `scene.phase.climax==1`、アンシーカー＝ホワイトエリアかグリーンエリア `scene.area.white|green==1`）
 - `scene.stage.own`・`scene.stage.self`・`scene.stage.parent`: シーンの舞台に選んだ住宅施設が、この効果を持つキャラクターのもの（〈魔王の領域〉・キングチェアー） / この効果を持つ住宅施設自身（宮殿・ライブハウス） / この効果を持つオプションの準備先の住宅施設（キッチン・ミュージアム）。舞台は、シーンに登場するときの画面で住宅施設を選んだときだけ記録する
 - `scene.backstage`: 舞台裏で、この効果を持つキャラクターにスポットが当たっている（グッドオールドデイズ）
-- `scene.others`・`scene.others.prepared.<絞り込み>`・`scene.others.style.<スタイルの識別キー>`: 今のシーンに登場している、ほかのキャラクターの人数 / そのうち絞り込みに合うアイテムを準備している人数 / そのスタイルを持つ人数（〈シークレットタイム〉＝ほかに一人だけ `scene.others==1`、クランシンボル＝クランシンボルを準備しているほかのキャラクターがいる `scene.others.prepared.key.clan_symbol>=1`、AAヘア＝`scene.others.style.vasara|mayakashi|ayakashi>=1`）
-- 今のシーンのことは、セッションの状態（フェイズ・エリア・舞台・舞台裏・登場しているキャラクター）から読む。実装: `sceneFacts`（`scripts/rules/scene-facts.mjs`）・`sceneStateValue`（`scripts/data/item/helpers.mjs`）。読み方はセッションの側が渡す（`setSceneFactsProvider`。`scripts/session/session-state.mjs`）
+- `scene.others`・`scene.others.prepared.<絞り込み>`・`scene.others.style.<スタイルの識別キー>`・`scene.others.effectBySelf.<識別キー>`: 今のシーンに登場している、ほかのキャラクターの人数 / そのうち絞り込みに合うアイテムを準備している人数 / そのスタイルを持つ人数 / この効果を持つキャラクターが、その技能・アイテムで付けた効果を受けている人数（〈契約〉「対象が登場しているシーン」＝`scene.others.effectBySelf.contract>=1`。ほかの人の〈契約〉は数えない）（〈シークレットタイム〉＝ほかに一人だけ `scene.others==1`、クランシンボル＝クランシンボルを準備しているほかのキャラクターがいる `scene.others.prepared.key.clan_symbol>=1`、AAヘア＝`scene.others.style.vasara|mayakashi|ayakashi>=1`）
+- 今のシーンのことは、セッションの状態（フェイズ・エリア・舞台・舞台裏・登場しているキャラクター・チーム）から読む。実装: `sceneFacts`（`scripts/rules/scene-facts.mjs`）・`sceneStateValue`（`scripts/data/item/helpers.mjs`）。読み方はセッションの側が渡す（`setSceneFactsProvider`。`scripts/session/session-state.mjs`）
 - `self.ar`: この効果を持つキャラクターの、今の【AR】（〈リブート〉「あなたの【AR】が0でなければ使用できない」＝使えない条件 `self.ar>=1`）
 - `self.skill.<識別キー>`: この効果を持つキャラクターが取得しているその技能のレベル。取得していなければ 0。`*` を書くか `|` で区切ると、当たる技能のうちいちばん高いレベル（式で読むなら `@skill.<識別キー>.level`。マクアフティルの〈血脈⑬：神族〉の分は武器のダメージ修正の式 `4 + 4 * min(1, @skill.bloodline_divine.level)`）
 - `cut.active`: この効果を持つキャラクターがカット進行に参加している（ファイアアックス＝カット進行以外。武器の判定修正の条件 `cut.active==0` と「パリーの判定にも加える」）
@@ -319,7 +321,7 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 - `self.partSlot.<部位キー>`（式 `@partSlot.<部位キー>`）: キャラクターの部位の数（効果込み）。部位キーか部位の名前で引く。無い部位は 0（〈アタックアーム〉＝片腕の数 `@partSlot.one-arm`）
 - `cut.others.prepared.<絞り込み>`（式 `@cut.others.prepared.<絞り込み>`）: 今のカット進行に参加している、自分以外のキャラクターのうち、絞り込みに合うアイテムを準備している人数。自分が参加していなければ 0（護部）
 
-- 式だけで読むもの: `@weapons.<絞り込み>`（この判定・攻撃に使った武器のうち、絞り込みに合うものの数。〈一器当千〉）・`@combined.<絞り込み>`（この判定・攻撃に組み合わせた技能のうち、絞り込みに合うものの数。〈竜の御子〉）・`@effect.<識別キー>`（その技能・アイテムの効果を受けていれば 1、いなければ 0。〈隠された殺意〉）
+- 式だけで読むもの: `@weapons.<絞り込み>`（この判定・攻撃に使った武器のうち、絞り込みに合うものの数。〈一器当千〉）・`@combined.<絞り込み>`（この判定・攻撃に組み合わせた技能のうち、絞り込みに合うものの数。〈竜の御子〉）・`@effect.<識別キー>`（その技能・アイテムの効果を受けていれば 1、いなければ 0。〈隠された殺意〉）・`@kind.<判定の種類>`（この判定がその種類なら 1。条件の `kind.*` と同じ種類）・`@cut.active`（カット進行に参加していれば 1）。〈曲芸式〉「情報収集判定とカット進行中は効果がない」＝判定修正 `@skill.acrobat_shiki.level * (1 - @kind.information) * (1 - @cut.active)`
 
 絞り込みは、ドットで区切った名前と値の組か、1語のもの。並べると全部に合うものを数える。
 - `key.<識別キー>`・`cat.<分類キー>`（大分類・小分類。副分類でも当たる）・`part.<部位キー>`・`style.<スタイルの識別キー>`（技能だけ）: この4つは `|` で区切るとどれか（条件だけ。式の @ 参照には `|` を書けないので、式では数を足す）
@@ -336,7 +338,7 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 キャラクターの防御力（`system.characterDefence.<S|P|I>`）に攻撃の条件（`weapon.*`・`combined.*` など）を書くと、シートの防御力には入れず、ダメージを受けるときにその攻撃が条件に合えば足す（バーチャルアーマー＝電制のある武器による攻撃に対してだけ `system.characterDefence.S[weapon.hack==1]` ほか＋2）。実装: `gatherContextCharacterDefence`（`scripts/data/item/helpers.mjs`）・`characterDefenceAgainst`（`scripts/flow/damage-flow.mjs`）。
 
 **技能の効果の設定**（効果の設定シートの欄。アイテムの効果に出る）:
-- この条件のとき、この技能・武器を使えない（`flags.unusableWhen`）: キーの角括弧の中と同じ書き方で、キャラクターの状態の条件を書く。当てはまる間は、その効果を持つ技能を判定にも宣言にも使えず、組み合わせにも足せない。武器の効果に書くと、その武器を攻撃・パリーに使う判定を始められない。攻撃・パリーだけを止めて、その武器自身の宣言の用途は使えるようにするときは、条件に `weapon.self==1` を加える（アーチェリーHC＝マイナーアクションで矢をつがえていなければ攻撃できない `weapon.self==1;effect.archery_hc==0;self.skill.quick_draw==0`。「矢をつがえる」宣言は使える）。武器の条件には、組み合わせた技能など、判定の条件も書ける（天魔刀「この武器は〈修羅〉を組み合わせた攻撃でしか使用できない」＝`weapon.self==1;combined.ikusagami==0`）。組み合わせた技能（`combined.*`）を条件にしたものは、判定の画面で技能を足せば満たせるので、画面を開くときと技能を足すときは止めず、カードを出すときに見る。武器オプションの効果は、条件に `weapon.parent==1` を書いたものだけ、装備先の武器を攻撃・パリーに使うときに見る（封印指定「準備した武器はクライマックスフェイズのみ使用可能」＝`weapon.parent==1;scene.phase.climax==0`）（タイガーハウル＝「部位：片腕」のサイバーウェアを準備していない限り使用できない `self.prepared.cat.cyberware.part.one-arm==0`、SP21X＝ウェットは使用不可 `self.wet==1`。`weaponUseBlockNames`）。アウトフィットの効果に書くと、そのアウトフィットの用途を使えない（妖精の手袋＝ウェットのみ使用可能 `self.wet==0`、出前＝カット進行中は使えない `cut.active==1`。`activateItemCheck` が `weaponUseBlockNames` で止める）。シートの技能の行は灰色になるが押せて、押すと使えない理由を警告のダイアログ（「使用できません」）で知らせる。黙って使えなくはしない（〈八卦〉＝“ウェット”のみ使用できる `self.wet==0`、〈信念の剣〉＝バッドステータスを受けている間は使えない `bs.self>=1`、〈ヘヴィファイト〉など＝ヴィークルを準備している間のみ使用できる `self.prepared.cat.vehicle==0`）。実装: `gatherConditionalUseBlocks`。止めるのは `activateItemCheck`（用途を選ぶ前と、組み合わせが決まったあと）と `TnxCheckFlow` の判定の起動・技能の追加・カードを出すとき。ダイアログは `TnxCheckFlow.noticeBlocked`。神業を使うときに尋ねる「書き換え」で、使えない技能を選んだときも、同じダイアログを出して神業の使用を止める（`resolveMiracleRewrite`。使用回数は減らない）
+- この条件のとき、この技能・武器を使えない（`flags.unusableWhen`）: キーの角括弧の中と同じ書き方で、キャラクターの状態の条件を書く。当てはまる間は、その効果を持つ技能を判定にも宣言にも使えず、組み合わせにも足せない。武器の効果に書くと、その武器を攻撃・パリーに使う判定を始められない。攻撃・パリーだけを止めて、その武器自身の宣言の用途は使えるようにするときは、条件に `weapon.self==1` を加える（アーチェリーHC＝マイナーアクションで矢をつがえていなければ攻撃できない `weapon.self==1;effect.archery_hc==0;self.skill.quick_draw==0`。「矢をつがえる」宣言は使える）。武器の条件には、組み合わせた技能など、判定の条件も書ける（天魔刀「この武器は〈修羅〉を組み合わせた攻撃でしか使用できない」＝`weapon.self==1;combined.ikusagami==0`）。技能の条件にも、組み合わせた技能（`combined.*`）は書ける（〈帝王の庭〉と組み合わせれば、登場していても使える〈天災〉＝`self.appearing==1;combined.emperors_garden==0`）。組み合わせた技能を条件にしたものは、判定の画面で技能を足せば満たせるので、画面を開くときと技能を足すときは止めず、カードを出すときに見る（技能の条件は、足せば満たせる技能を持っていなければ、はじめから止める）。武器オプションの効果は、条件に `weapon.parent==1` を書いたものだけ、装備先の武器を攻撃・パリーに使うときに見る（封印指定「準備した武器はクライマックスフェイズのみ使用可能」＝`weapon.parent==1;scene.phase.climax==0`）（タイガーハウル＝「部位：片腕」のサイバーウェアを準備していない限り使用できない `self.prepared.cat.cyberware.part.one-arm==0`、SP21X＝ウェットは使用不可 `self.wet==1`。`weaponUseBlockNames`）。アウトフィットの効果に書くと、そのアウトフィットの用途を使えない（妖精の手袋＝ウェットのみ使用可能 `self.wet==0`、出前＝カット進行中は使えない `cut.active==1`。`activateItemCheck` が `weaponUseBlockNames` で止める）。シートの技能の行は灰色になるが押せて、押すと使えない理由を警告のダイアログ（「使用できません」）で知らせる。黙って使えなくはしない（〈八卦〉＝“ウェット”のみ使用できる `self.wet==0`、〈信念の剣〉＝バッドステータスを受けている間は使えない `bs.self>=1`、〈ヘヴィファイト〉など＝ヴィークルを準備している間のみ使用できる `self.prepared.cat.vehicle==0`）。実装: `gatherConditionalUseBlocks`。止めるのは `activateItemCheck`（用途を選ぶ前と、組み合わせが決まったあと）と `TnxCheckFlow` の判定の起動・技能の追加・カードを出すとき。ダイアログは `TnxCheckFlow.noticeBlocked`。神業を使うときに尋ねる「書き換え」で、使えない技能を選んだときも、同じダイアログを出して神業の使用を止める（`resolveMiracleRewrite`。使用回数は減らない）
 - この効果を持つ間、使えなくする技能（`flags.blockedSkills`。技能の識別キーを「,」で区切る。辞典のデータは配列でもよい。末尾 `*` で始まりが同じ技能をまとめて指す＝デビルメイクライ `bloodline_*`。「.」を含むものは、選択項目の技能の絞り込みとして読む＝〈成駒〉「クグツのスタイル技能を使用できなくなる」`style.kugutsu`、〈多重人格〉「コモン以外のスタイル技能」`style;!style.common`、2MP「［ダメージ軽減技能］」`unique.damageReduction`）: この効果を持つ技能・アイテムではなく、ほかの技能を使えなくする。絞り込みは、使うときに持っている技能へ毎回当てはめる（`skillUseBlocks`。`scripts/rules/skill-use-blocks.mjs`）。用途で付ける元の効果（常には乗らないもの）に書いたものは、持ち主を止めない（付けた相手だけを止める）。上の「この条件のとき〜使えない」に条件を書けば、当てはまる間だけ使えなくする（カストラート＝クライマックスフェイズ以外は〈電脳〉判定が行なえない＝`blockedSkills` `cybertech`・条件 `scene.phase.climax==0`）。アウトフィットの効果は準備している間だけ。止め方とダイアログは上と同じ。実装: `blockedSkillKeys`・`gatherConditionalUseBlocks`
 - バッドステータスとして数える（`flags.countsAsBadStatus`）: 受けている間、受けているバッドステータスの数（条件 `bs.self`）に足す。重ねて受けていれば重ねた数だけ数える（破砕剣）。実装: `countEffectBadStatuses`（`scripts/rules/conditions.mjs`）
 
@@ -407,14 +409,14 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 
 **ほかの技能での扱いを変える**（アイテムの効果の設定の欄）:
 - この効果を持つ間、使えなくするアイテム（`flags.blockedItems`。アイテムの id か、「.」を含むアウトフィットの絞り込みを「,」で区切る。絞り込みの書き方は「選択項目」と同じ。〈血脈⑧：巨人の一族（魔性）〉「防具を準備できない。またヴィークルも準備できない」＝`cat.armor,cat.vehicle`）: 使えなくする技能（`blockedSkills`）のアイテム版。使うときのほか、準備したときにも警告を出す（どちらも止めない。レンタルハウス＝選んだ住宅施設をアクト終了まで）。実装: `preparationWarnings`・`weaponUseBlockNames`。「この条件のとき、この技能・武器を使えない」（`unusableWhen`）があれば、当てはまる間だけ（ロングチューニング＝選んだ武器をクライマックスフェイズまで）。この効果を持つアイテム自身は使えなくしない
-- この効果を持つ間、次の技能では状態をあるものとして扱う（`flags.assumeSkills`＝技能の識別キーを「,」で区切る、`flags.assumeFacts`＝`<条件の名前>=<値>` を「;」で区切る）: その技能の使えない条件・効果の条件で、キャラクターの状態（`self.*`・`cut.*`・`scene.*`）を読むとき、書いた値を使う（〈スマグラー〉＝`self.prepared.cat.vehicle=1`、〈サイバーアデプト〉＝`self.wet=1`）。技能に `@styleSkill` と書くとすべてのスタイル技能。状態に `target.bs=1` と書くと、その技能の効果の条件 `target.bs`（対象が受けている BS の数）を、少なくともその値として読む（対象がいなくても当てはまる。〈ナイトロード〉＝宣言で自分に付ける効果に `@styleSkill`・`target.bs=1`。特定の BS を求める条件には効かない）。キャラクター本人に付いた効果も読む。技能・アイテムに置いた、用途で付ける元の効果（常には乗らないもの）は読まない
+- この効果を持つ間、次の技能では状態をあるものとして扱う（`flags.assumeSkills`＝技能の識別キーを「,」で区切る、`flags.assumeFacts`＝`<条件の名前>=<値>` を「;」で区切る）: その技能の使えない条件・効果の条件で、キャラクターの状態（`self.*`・`cut.*`・`scene.*`）を読むとき、書いた値を使う（〈スマグラー〉＝`self.prepared.cat.vehicle=1`、〈サイバーアデプト〉＝`self.wet=1`、〈逆境の灯〉「〈信念の剣〉をバッドステータスを受けていても使用できる」＝`sword_of_conviction`・`bs.self=0`）。技能に `@styleSkill` と書くとすべてのスタイル技能。状態に `target.bs=1` と書くと、その技能の効果の条件 `target.bs`（対象が受けている BS の数）を、少なくともその値として読む（対象がいなくても当てはまる。〈ナイトロード〉＝宣言で自分に付ける効果に `@styleSkill`・`target.bs=1`。特定の BS を求める条件には効かない）。キャラクター本人に付いた効果も読む。技能・アイテムに置いた、用途で付ける元の効果（常には乗らないもの）は読まない
 
 **ほかの B-6 で足したキー・条件**:
 - `check.extraSuit`: 値のスートを、この判定が成立するスートに足す（エクシードジーン）
 - `card.suit.<スート>`: ダメージを決めるときに出したカードのスート（`|` で区切るとどれか）。カードを出したあとで見直す（活法衣）
 - `uses.bountyCost.<識別キー>`: その技能の使用で消費する報酬点への修正（〈調停者〉＝－1、アップグレード 1 で最低 1。〈裏帳簿〉＝上書き 0）
 - `damage.replaceEntry.<チャート>.<番号>` の値 `none`: その項目を「無傷 行動に支障なし」にする（エリミネイター）
-- シーンに登場している他のキャラクターにも適用する（`flags.sharedToScene`）: 自分が登場しているシーンに登場している、ほかのキャラクターにも効く。条件と式は持ち主のもので読む（〈秘密基地〉・トロフィー・〈一国一城〉）
+- シーンに登場している他のキャラクターにも適用する（`flags.sharedToScene`）: 自分が登場しているシーンに登場している、ほかのキャラクターにも効く。条件と式は持ち主のもので読む（〈秘密基地〉・トロフィー・〈一国一城〉）。舞台に選んだ住宅施設の持ち主が登場していないときは、舞台の条件（`scene.stage.*==1`）を書いた行だけが、登場しているキャラクターに効く（ライブラリ「準備した住宅施設が舞台の場合、登場しているキャラクターが行なう情報収集判定」）。住宅施設とそのオプションの効果（`scene.stage.self`・`scene.stage.parent`）は、持ち主にも、登場している間だけ効く。持ち主の登場が要る効果には `self.appearing==1` も書く（〈秘密基地〉「指定した住居に登場して行なう判定」）。「チームを組んでいるキャラクター」（値 `team`）を選ぶと、同じチームのキャラクターだけに効く（スタジアム・ヒーリングフロア）。まだ登場していないキャラクターには、登場判定の行（`system.check.<技能>.appearance` か、条件 `kind.appearance==1`）だけが効く（エルヴィス・サーベイランス）
 - アイテムの条件 `shikiType.<タイプ>`: 式神タイプ（〈疾き盾〉＝準備している式神装備に防御タイプが無ければ使えない）
 
 ## 技能の上限
@@ -568,6 +570,7 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 | ダメージを与える | 相手・系統・値（式）・山札から引く枚数・「軽減、減少できない」 |
 | 直前の判定のカードのスートを変える | なし（宣言したときに、そのまま行う。フォーリングスター） |
 | そのダメージだけを増減する | 系統・値（式）。ダメージのカードの「このダメージを修正する技能・アイテムを使う」から行う（鎧皮＝肉体に `-5`） |
+| 今のシーンの登場目標値を増減する | 値（式。減らすときは負の数）。相手は無い。シーンの間、だれの登場判定にも効く（結界石＝`3`、〈誘いの扉〉＝`-@skill.inviting_door.level`。[Appearance_Check.md](../Game_Rules/Appearance_Check.md)「登場判定に影響する効果」） |
 | 技能の使用回数を1回分回復する | 相手・回復できる技能の絞り込み。使用回数を使った技能だけが一覧に出る（絞り込みの `uses.cut`・`uses.scene`・`uses.act` は、回復する時機ごとの使用回数がある技能）。「1カットに1回、1シーンに［レベル］回」のように制限を2つ持つ技能は、どちらかが合えば出て、使用したときと同じく両方が1回分戻る（〈スケルトンキー〉） |
 
 - **使うかどうかは用途が決める**: 用途の「適用される効果」「適用される効果（ダメージ時）」に、効果と同じように入れる。チャットのカードの「効果」の欄に、処理ごとのボタンが出る。自動では行わない。もう一度押すと、「もう一度行いますか？」と確かめる
@@ -609,7 +612,7 @@ AEの結果は派生計算前の実効データに適用する。元データへ
 **武器・用途の欄**:
 - 武器「この武器の攻撃を“生身”の攻撃として扱う」（`attackAsFlesh`）: 条件 `weapon.flesh` が当てはまる（ジャイロボーラー）
 - 銃座（「攻撃の達成値は12、「攻：P＋5」でダメージを算出する」）は、攻撃力 P+5 の武器（分類は住宅オプションのまま）として入れる。攻撃は銃座の物理攻撃の用途で行う。武器が持つ攻撃の用途は、戦闘タブの「攻撃で使用」の武器ではなく、その武器自身で攻撃する（[Usage_System.md](Usage_System.md) の使用武器）。達成値 12 は用途の「固定達成値」（`fixedResult`。エキストラの固定値判定と同じ欄）で、攻撃の用途では攻撃の項目の中に出る（空欄＝カードで判定）。設定すると、判定のダイアログを開かず、カードも出さずに、その達成値で攻撃のカードを出す。リアクションの無い対象には当たる。技能を使わないので、用途の不備（ベース技能・共通スート）は見ない。実装: `TnxCheckFlow._executeFixedAchievement`・`firstAttackWeapon`（`scripts/rules/attack-weapons.mjs`）
-- スタイル技能の欄「シーンにいないキャラクターも対象に選べる」（`targetAbsent`）: その技能を使うときに、ワールドのキャラクター（自分・ヴィークルを除く）の一覧から何人でも選ぶ。ターゲット中の人は選んだ状態で出す。誰のアドレスを知っているかはシステムでは分からないので、使う人が選ぶ（〈非合法セクション〉「あなたがアドレスを知っている任意の数のキャラクターを対象にできる」）。消費の式の `@targets` は選んだ対象の数（〈非合法セクション〉＝報酬点 `@targets * 5`）。実装: `planUsageTargets`・`absentTargetOptions`（`scripts/rules/usage-target-plan.mjs`）・`promptAbsentTargets`（`scripts/flow/target-resolution.mjs`）
+- スタイル技能の欄「シーンにいないキャラクターも対象に選べる」（`targetAbsent`）: その技能を使うときに、ワールドのキャラクター（自分・ヴィークルを除く）の一覧から選ぶ。何人でも選べるが、「選べる人数の上限」（`targetAbsentMax`。式）を書くと、その人数までになる（〈差し入れ〉「［レベル］以下の…キャラクターを対象として選択する」＝`@skill.care_package.level`）。ターゲット中の人は選んだ状態で出す。誰のアドレスを知っているかはシステムでは分からないので、使う人が選ぶ（〈非合法セクション〉「あなたがアドレスを知っている任意の数のキャラクターを対象にできる」）。消費の式の `@targets` は選んだ対象の数（〈非合法セクション〉＝報酬点 `@targets * 5`）。実装: `planUsageTargets`・`absentTargetOptions`（`scripts/rules/usage-target-plan.mjs`）・`promptAbsentTargets`（`scripts/flow/target-resolution.mjs`）
 
 ## 設定例
 

@@ -86,6 +86,13 @@
 
 目標値「その他」の回復判定では、呼出側が `@condition.magnitude`（状態の強度）・`@condition.woundValue`（負傷のダメージ値）を補う。全Formulaに常設される参照ではない。
 
+用途の目標値「その他」「解説参照」の式では、今のシーンの舞台に選んだ住宅施設のセキュリティも読める。これも、ほかの式には無い（住宅エリアの修正を辞典から引くため）。
+
+| 参照キー | 意味 |
+|---|---|
+| `@scene.stage.cyberSecurity` / `@scene.stage.analogSecurity` | 舞台の住宅施設の電脳セキュリティ／アナログセキュリティの実効値（効果・改造・住宅エリアの修正込み）。舞台に住宅施設を選んでいない・「－」「解説参照」なら 0 |
+| `@scene.stage.noSecurity` | どちらのセキュリティも設定されていなければ 1、設定されていれば 0（〈誘いの扉〉「目標値はその場所のセキュリティレートとなる。特に設定されてない場所では「目標値：10」となる」＝`max(@scene.stage.cyberSecurity, @scene.stage.analogSecurity) + 10 * @scene.stage.noSecurity`） |
+
 ## ダメージ式の対象情報
 
 | 参照キー | 意味 |
@@ -109,6 +116,8 @@
 | `@cut.others.prepared.<絞り込み>` | カット進行に参加する、自分以外のキャラクターのうち、絞り込みに合うアイテムを準備している人数（護部＝`@cut.others.prepared.key.guardian_unit + 1`） |
 | `@weapons.<絞り込み>` | この判定・攻撃に使った武器のうち、絞り込みに合うものの数。判定・攻撃の外では 0（〈一器当千〉「「タイプ：攻撃」の式神装備を使用していた場合、さらにその攻撃の達成値に＋1」＝`min(1, @weapons.shikiType.attack)`） |
 | `@combined.<絞り込み>` | この判定・攻撃に組み合わせた技能のうち、絞り込み（`key`・`style`）に合うものの数。この式を持つ技能自身も数える（〈竜の御子〉「他のハイランダーのスタイル技能と組み合わせている場合のみ」＝`min(1, max(0, @combined.style.highlander - 1))` を掛ける） |
+| `@kind.<判定の種類>` | この判定がその種類なら 1、違えば 0。種類は条件の `kind.*` と同じ（`information`＝情報収集判定、`appearance`＝登場判定、`purchase`＝購入判定 ほか）。判定の外では 0（〈曲芸式〉「情報収集判定とカット進行中は効果がない」＝`@skill.acrobat_shiki.level * (1 - @kind.information) * (1 - @cut.active)`） |
+| `@cut.active` | カット進行に参加していれば 1、いなければ 0 |
 | `@effect.<識別キー>` | その技能・アイテムの効果を受けていれば 1、いなければ 0（〈隠された殺意〉「〈トランス〉の効果を受けている場合、代わりに…＋［レベル×2］」＝`@skill.hidden_killing_intent.level * (1 + @effect.trance)`） |
 
 絞り込みと、条件の `self.prepared.*` などとの対応は [Active_Effects.md](Active_Effects.md) の「数える条件と式」。どの式でも使える（効果の値・判定の修正・ダメージの修正・使用回数）。式の @ 参照には `|` を書けないので、分類のどれかを数えるときは数を足す（勝負眼＝`@prepared.cat.fashion + @prepared.cat.cosmetic`）。読めない絞り込みは 0。
