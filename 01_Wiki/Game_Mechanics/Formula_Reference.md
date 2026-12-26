@@ -188,6 +188,7 @@ AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs
 | `@override.damage.dealtApplyAs.<系統>(変えた系統)` | 与えるダメージを、別の系統のダメージチャートで見る | 〈精神爆破〉「ダメージ算出後、肉体ダメージチャートを参照する」＝`@override.damage.dealtApplyAs.mental(physical)` |
 | `@override.damage.dealtAsConditionOption.<状態>(点数)` | 最終ダメージがその点数以上なら、ダメージの代わりにその状態を与えることを選べる（「ダメージ適用」の画面の「ダメージを変える」で選ぶ） | 〈点穴〉＝`@override.damage.dealtAsConditionOption.faint(20)` |
 | `@override.check.meleeAsFlesh` | 白兵武器を使った物理攻撃とパリーを、“生身”を使ったものとしても扱う（スタイル技能の条件だけに働く） | 〈纏気〉 |
+| `@override.check.vehicleAsWeapon` | 準備しているヴィークルを武器とした物理攻撃を行なう。攻撃力とダメージ種別はヴィークルのものになり、白兵武器を使用した攻撃として扱う（条件 `weapon.melee`）。「攻撃で使用」の武器と用途の使用武器は使わない。用途の「ダメージ種別」を選んであれば、そちらを使う | 〈ライドファイト〉・〈マシンインファイト〉。式神装備の荒咬も、〈白兵〉の攻撃の用途の「ダメージ修正」に書けば同じ攻撃になる |
 | `@override.damage.dealtControlFail` | 対象の制御判定が自動的に失敗する | 〈乱気〉 |
 | `@override.damage.dealtReplaceTag.<元の状態>(変えた状態)` / `.damage.dealtAddTag.<元の状態>(足す状態)` | 与える状態を変える／足す | 〈洗脳〉＝`@override.damage.dealtReplaceTag.stupor(dominated)` |
 | `@override.damage.dealtReplaceTagOption.<元の状態>(変えた状態)` | 与える状態を「変更できる」（「ダメージ適用」の画面の「ダメージを変える」で選ぶ） | 〈急所外し〉＝`@override.damage.dealtReplaceTagOption.dead(faint) + @override.damage.dealtReplaceTagOption.coma(faint)` |
@@ -196,9 +197,10 @@ AE変更キーに機械的に `@` を付けない。CSの変更先は `system.cs
 - `[条件]` の書き方は効果のキーと同じ。ダメージ修正の適用系統・対象条件と、武器の欄の「条件」は、数と同じく上書きにも働く
 - 技能のシートでは、欄の下に内容が文で出る。キーの書き間違いなど読めない上書きは理由を赤い字で出し、用途シートの上にも出して、判定を止める
 - 続く効果と同じところを変えるときは、この1回の上書きを優先する
+- `check.vehicleAsWeapon` は、使う武器を攻撃を始める前に決めるため、条件・対象条件のある行には書けない。ヴィークルを準備していなければ、理由のダイアログを出して止める
 - ダメージのカードから使う技能の「ダメージ修正」に書いた上書きも、そのダメージに働く（〈戦女神Ⅱ〉「〈戦女神〉の効果を受けた肉体ダメージは［ダメージ軽減技能］で軽減できなくなる」）。カバーの用途に組み合わせた［ダメージ軽減技能］の軽減も外れる
 - 達成値・ダメージの増減、「対決」欄、消費先、射程のように、今ある欄で書けるものには使わない。書けないときも、上書きにするか欄を足すかは、効果ごとに比べて決める
-- 実装: 読み取り＝`scripts/rules/formula-override-syntax.mjs`、働かせ方＝`scripts/rules/formula-overrides.mjs`。上書きのある行は判定の結果（`overrideRows`）に残り、判定のあとのダメージ・軽減・付ける効果の強度はそこから読む
+- 実装: 読み取り＝`scripts/rules/formula-override-syntax.mjs`、働かせ方＝`scripts/rules/formula-overrides.mjs`（`check.vehicleAsWeapon` だけは、使用武器を決める `scripts/rules/attack-weapons.mjs`）。上書きのある行は判定の結果（`overrideRows`）に残り、判定のあとのダメージ・軽減・付ける効果の強度はそこから読む
 
 ## 旧表記との対応
 
